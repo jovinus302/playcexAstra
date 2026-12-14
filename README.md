@@ -1,50 +1,41 @@
-# Playce · Drift
+# Playce · Drift Highlands
 
-A spatial rendering and generation lab. Give a moment a name, a feeling and a companion. It becomes a swimming, light-emitting organism. When you trace a connection, the surrounding water fills with threads leading to other memories. Each thread tells you what you share.
+**Track A · Spatial Rendering Lab**
 
-![Midnight Swim and its three connections](docs/evidence/desktop-trace.jpg)
+언덕 위에서 하늘을 나는 고래를 누르세요. 고래와 나란히 날다가 풍경을 한 장 찍으면 친구가 남긴 곡과 함께 호수 극장에서 상영할 수 있습니다. 다음에 언덕으로 돌아오면 사진이 걸려 있습니다. 사진을 누르면 같은 자리에서 그때의 빛과 음악을 다시 만납니다.
 
-## Try it
+![바람 언덕에서 본 호수, 천문대, 노을 마을과 고래](docs/highlands/day.jpg)
 
-Use a WebGL 2 browser with hardware acceleration. Tested with Node 24 and npm on Windows.
+## 실행
+
+Node 24와 WebGL 2를 지원하는 브라우저에서 실행합니다. 하드웨어 가속을 켜세요.
 
 ```sh
 npm ci
-npm run dev
+npm run dev -- --host 127.0.0.1 --port 5184
 ```
 
-Open the local URL printed by Vite. For a self-contained edition, run `npm run build` and open **dist/Drift.html** in Chrome. No server, API key or external asset host is needed for that file. For repeat visits use the same URL and browser profile. File URL storage policies vary across browsers.
+[Drift Highlands 열기](http://127.0.0.1:5184/)
 
-1. Start at **Midnight Swim**. Drag to look under the bell and scroll or pinch to approach it. Select a nearby bell or use the arrows to travel.
-2. Tap the main bell or **Trace connections**. One strand reaches **Blue Hour** through Mina. Another reaches **Salt on Film** through the ocean, despite a different companion and feeling. Follow a label. Use Escape or **Back to memory** to leave a trace.
-3. Choose **Add memory**. Try “Rooftop Waltz” and “We danced to the last song under the stars.” Switch the feeling to Joy and choose June. Watch the live preview, then **Release into ocean**. The accepted entry grows into view. Trace its links to the original collection.
-4. Open **Collection** to revisit, export or remove a new memory. Import [the held-out recipe](examples/held-out/drift.json) to replay it. Exported JSON contains the note in plain text. Use synthetic data.
+1. 위쪽 시간 조절기를 오른쪽으로 움직여 노을을 만드세요. 장소 이름을 누르면 그쪽으로 날아갑니다. 중간에 드래그하면 직접 조종할 수 있습니다.
+2. 천문대에서 유나의 피아노를 듣거나 노을 마을에서 이든의 뮤직박스를 들어 보세요. 다음 촬영에 그 곡이 먼저 선택됩니다.
+3. 고래를 누른 뒤 **풍경 담기**를 선택하세요. **호수에 상영하기**를 누르면 곡이 시작된 곳에서 극장으로 빛이 날아가고, 상영 중에 수면과 하늘이 바뀝니다. 곡마다 등불의 색과 박자가 다릅니다.
+4. 왼쪽 아래 되돌리기로 언덕에 돌아오세요. 최근 세 장은 바람에 흔들리는 사진으로 남습니다. **기록**에서는 다시 상영하거나 촬영지로 가고, 사진을 내려받거나 지울 수 있습니다.
 
-The arrow keys travel between entries. A and D orbit, + and − zoom, R resets. The sound control enables a local synthesized chord. About Drift offers pause. The app respects reduced motion.
+![호수 극장에 걸린 사진과 이든의 푸른 등불](docs/highlands/screen.jpg)
 
-## Reuse the generator
-
-```sh
-npm run generate -- examples/letterpress.json artifacts/fox
-```
-
-Accepts a [record](examples/letterpress.json) or a previously exported v1 recipe. With no arguments the CLI uses the first example and writes to `artifacts/generated`. Reusing an output directory replaces its two generated files. It reports timings, counts, a geometry digest and validator results.
-
-- **drift.json** is the live format. The viewer re-derives all mesh controls from validated fields. A small recipe retains animation, color rules and link semantics. The text is needed for this demo's replay.
-- **drift.glb** is an indexed rest mesh with translucent vertex colors. Open it in a glTF viewer or Blender. It contains no journal text. The shader motion, fine surface patterns, water, light diffusion and links belong to the running renderer. [Sample GLB](examples/held-out/drift.glb)
-
-## Inspect the experiment
-
-| Question | Artifact |
+| 조작 | 기능 |
 | --- | --- |
-| What changes from the current room experience? | [Baseline, references and integration](docs/research.md) |
-| Why try this and what would count as success? | [Proposition and review](docs/proposition.md) |
-| What was generated, measured and tested? | [Lab record and limitations](docs/lab.md) |
-| How do I reuse the renderer? | [Record and relationships](src/memory.js) · [mesh builder](src/anatomy.js) · [material](src/jelly.js) · [currents](src/current.js) · [water and post-processing](src/ocean.js) · [scene and input](src/world.js) |
+| 1 / 2 / 3 / 4 | 산책 / 활공 / 조감 / 시네마 |
+| WASD 또는 방향키, Shift | 이동, 빠르게 이동 |
+| 드래그, 휠, 두 손가락 | 시선, 확대와 축소 |
+| Q / E | 활공 중 하강과 상승 |
+| C / M / H | 촬영 / 장소 / 화면 표시 전환 |
+| Esc | 시네마에서 활공으로 전환하거나 언덕으로 이동 |
 
-![Ocean view](docs/evidence/desktop.jpg)
+터치 화면은 왼쪽 원으로 이동합니다. 운영체제의 동작 줄이기를 켜면 장소가 즉시 바뀌며 주변 애니메이션은 멈춥니다. 소리는 듣기, 곡 선택, 상영 또는 사진으로 돌아가기를 누르면 재생됩니다.
 
-## Verify
+## 검증과 오프라인 실행
 
 ```sh
 npm test
@@ -52,4 +43,13 @@ npm run build
 npm run verify
 ```
 
-Verification launches local Chrome via Playwright Core. Set `CHROME_PATH` to a compatible Chromium executable when needed. It runs its own loopback preview of the production build, writes screenshots and measurements to `artifacts/qa`, and also exercises the offline edition with network access disabled. All sample people and memories are fictional. No Playce service or authenticated account is involved.
+빌드가 만든 `dist/Drift.html`을 직접 열면 오프라인에서 동작합니다. 자동 검증에는 Chrome이 필요합니다. 다른 Chromium 실행 파일은 `CHROME_PATH`로 지정합니다. 실행 결과와 측정값은 `artifacts/qa/`에 기록됩니다.
+
+이 실험의 인물과 곡은 모두 가상입니다. 영사 도우미는 기기 내 규칙에 따라 움직입니다. 상영 기록은 현재 브라우저의 해당 주소에만 저장됩니다. 파일로 연 버전과 로컬 서버는 저장 공간이 다를 수 있습니다. 저장을 거부한 브라우저에서는 현재 방문에만 남습니다. 게시, 계정 연결, 실제 AI 호출은 없습니다.
+
+## 설계와 근거
+
+- [제품 재검토, 시각 실험, 성능 및 통합 경로](docs/highlands-lab.md)
+- [구현 전 가설과 검증 결과](docs/highlands-proposition.md)
+- [이전 관찰 기록과 참고 자료](docs/research.md)
+- [이전 수중 실험과 생성 도구의 설명](https://github.com/jovinus302/playcexAstra/tree/983ae885fe00ce84694f637d067dc01964b3ce47) — 이 브랜치의 개발 서버에서는 [ocean.html](http://127.0.0.1:5184/ocean.html)로 열 수 있습니다.

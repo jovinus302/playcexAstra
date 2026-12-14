@@ -1,5 +1,7 @@
 # Research notes · 14 December 2026
 
+This log covers the earlier ocean prototype. A [follow-up study](highlands-lab.md) records the second Playce inspection and the successful Afterlight render.
+
 ## Baseline and question
 
 I used the signed-in Aside browser for a read-only inspection of the authorized Playce repository on its main branch. The evidence below is a description so that the original images and source stay in their repository. Access to that repository is required to inspect the originals. I did not build or instrument the Android app. These observations concern the documented flows. They do not imply that Playce lacks 3D, generated tools or contextual behavior.

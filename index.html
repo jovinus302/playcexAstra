@@ -1,151 +1,68 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#031527" />
-    <title>Drift · Playce</title>
-    <link rel="icon" href="./mark.svg" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Playce · Drift Highlands</title>
+    <link rel="icon" href="./wind.svg" />
   </head>
   <body>
     <canvas
-      id="world"
-      aria-label="Memory ocean. Drag to orbit, scroll or pinch to zoom. Use arrow keys to move between memories."
+      id="landscape"
+      aria-label="호수와 산을 둘러보세요. 화면을 드래그해 시선을 돌리고 방향키로 이동합니다."
     ></canvas>
     <div id="shade"></div>
+    <div id="markers"></div>
     <header>
-      <div class="brand">
-        <img src="./mark.svg" alt="" width="42" height="42" />Playce<span>Drift</span>
+      <div class="brand"><img alt="" src="./wind.svg" />Playce <em>Drift</em></div>
+      <div id="clock" class="glass">
+        <i data-symbol="sun"></i
+        ><input aria-label="시간 바꾸기" type="range" id="time" min="0" max="100" value="21" /><i
+          data-symbol="moon"
+        ></i
+        ><output id="hour"></output>
       </div>
-      <nav class="glass">
-        <button id="explore" class="selected"><i data-icon="compass"></i>Explore</button>
-        <button id="collection"><i data-icon="grid"></i>Collection</button>
-      </nav>
       <div class="actions">
-        <button
-          id="sound"
-          class="round glass"
-          title="Turn on sound"
-          aria-label="Turn on sound"
-          aria-pressed="false"
-        >
-          <i data-icon="mute"></i>
+        <button class="glass" id="sound" title="음악 켜기"><i data-symbol="mute"></i></button>
+        <button class="glass" id="album" title="내 상영 기록">
+          <i data-symbol="album"></i><span>기록</span>
         </button>
-        <button id="add" class="solid"><i data-icon="plus"></i>Add memory</button>
+        <button class="glass" id="map" title="장소 보기">
+          <i data-symbol="map"></i><span>장소</span>
+        </button>
       </div>
     </header>
-    <main id="story">
-      <div class="eyebrow">
-        <i data-icon="spark"></i><b id="mood"></b><span></span><time id="when"></time>
-      </div>
-      <h1 id="title"></h1>
-      <p id="note"></p>
-      <div class="people" id="people"></div>
-      <button id="trace" class="glass">
-        <i data-icon="trace"></i>Trace connections <b id="total"></b>
-      </button>
-    </main>
-    <section id="network" hidden>
-      <div id="labels"></div>
-      <div class="caption">
-        <div class="eyebrow" id="linked"></div>
-        <h2 id="origin"></h2>
-        <button class="glass" id="back"><i data-icon="left"></i>Back to memory</button>
-      </div>
-    </section>
-    <section id="composer" class="panel" hidden>
-      <button class="close glass round" title="Cancel" aria-label="Cancel"><i data-icon="x"></i></button>
-      <div class="eyebrow"><i data-icon="spark"></i>Live preview</div>
-      <h2>Add a memory</h2>
-      <form id="form">
-        <label
-          >Title<input
-            name="title"
-            maxlength="40"
-            required
-            placeholder="Give this moment a name"
-            autocomplete="off"
-        /></label>
-        <label
-          >What happened?<textarea
-            name="note"
-            required
-            rows="3"
-            maxlength="180"
-            placeholder="Write a sentence or two…"
-          ></textarea>
-        </label>
-        <fieldset>
-          <legend>How did it feel?</legend>
-          <div id="palette"></div>
-        </fieldset>
-        <label
-          >Who was there?<select name="person">
-            <option value="">Just me</option>
-          </select></label
-        >
-        <div id="genes"></div>
-        <button class="solid" type="submit"><i data-icon="spark"></i>Release into ocean</button>
-        <small>Synthetic demo · Saved only in this browser</small>
-      </form>
-    </section>
+    <div id="intro">
+      <small id="tag"></small>
+      <h1 id="location"></h1>
+      <p id="lead"></p>
+      <button id="listen" class="glass" hidden></button>
+    </div>
+    <div id="stick" aria-label="이동 조이스틱"><b></b></div>
     <footer>
-      <div class="pager">
-        <button id="prev" class="glass round" title="Previous memory" aria-label="Previous memory">
-          <i data-icon="left"></i>
-        </button>
-        <button id="next" class="glass round" title="Next memory" aria-label="Next memory">
-          <i data-icon="right"></i>
-        </button>
-        <span id="current"></span><span id="line"></span><span id="count"></span>
+      <div class="tools">
+        <button class="glass" id="home" title="언덕으로 돌아가기"><i data-symbol="reset"></i></button>
+        <button class="glass" id="help" title="조작 방법"><i data-symbol="info"></i></button>
+        <span class="hint">WASD 이동 &nbsp; · &nbsp; 고래를 눌러 함께 날기</span>
       </div>
-      <div class="guide"><i data-icon="mouse"></i>Drag to orbit <span>·</span> Scroll to zoom</div>
-      <div class="actions">
-        <button id="reset" class="round glass" title="Reset view" aria-label="Reset view">
-          <i data-icon="reset"></i>
-        </button>
-        <button id="full" class="round glass" title="Fullscreen" aria-label="Fullscreen">
-          <i data-icon="full"></i>
-        </button>
-        <button id="about" class="round glass" title="About Drift" aria-label="About Drift">
-          <i data-icon="info"></i>
-        </button>
-      </div>
+      <nav class="glass" aria-label="시점">
+        <button title="산책" aria-pressed="true"><i data-symbol="walk"></i>산책</button>
+        <button title="활공"><i data-symbol="glide"></i>활공</button>
+        <button title="조감"><i data-symbol="grid"></i>조감</button>
+        <button title="시네마"><i data-symbol="movie"></i>시네마</button>
+      </nav>
+      <button class="cream" id="shoot"><i data-symbol="camera"></i>풍경 담기</button>
     </footer>
-    <dialog id="library">
-      <button class="close glass round" title="Close collection" aria-label="Close collection">
-        <i data-icon="x"></i>
-      </button>
-      <div class="eyebrow"><i data-icon="grid"></i>Collection</div>
-      <h2>Your memories</h2>
-      <div id="list"></div>
-      <button class="glass" id="import"><i data-icon="upload"></i>Import recipe</button>
-      <input type="file" hidden id="file" accept=".json,application/json" />
-      <p id="error" role="alert"></p>
+    <div id="cinemaTools">
+      <button id="exit" class="glass" hidden><i data-symbol="x"></i>돌아가기</button
+      ><button id="snap" class="glass"><i data-symbol="camera"></i>풍경 담기</button>
+    </div>
+    <div id="progress" role="status" hidden></div>
+    <div id="loading"><img src="./wind.svg" alt="" />Drift<small>바람 언덕을 여는 중</small></div>
+    <dialog id="panel">
+      <button class="close glass" title="닫기"><i data-symbol="x"></i></button>
+      <div id="inside"></div>
     </dialog>
-    <dialog id="help">
-      <button class="close glass round" title="Close" aria-label="Close"><i data-icon="x"></i></button>
-      <div class="eyebrow">Playce · Spatial Rendering Lab</div>
-      <h2>Drift</h2>
-      <p>
-        Each jellyfish holds one memory. Tap its bell to visit it. Trace a current to discover a shared
-        person, topic or feeling.
-      </p>
-      <p>
-        Words shape the bell and filaments. Your companion changes the folded arms. Feelings set the
-        light. Try “sky” for sparks or “music” for a faster pulse.
-      </p>
-      <p>
-        Drag to orbit, pinch or scroll to zoom. Use ← → to travel, A and D to orbit, + and − to zoom, R
-        to reset and Escape to return.
-      </p>
-      <p>
-        Fictional people and sample notes. New memories stay in this browser. Exported recipes include
-        the text. Links use local rules.
-      </p>
-      <button id="pause" class="glass">Pause motion</button>
-    </dialog>
-    <div id="status" role="status" hidden></div>
-    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="./highlands/main.js"></script>
   </body>
 </html>

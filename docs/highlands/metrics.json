@@ -1,0 +1,57 @@
+{
+  "browser": "158.0.8127.108",
+  "platform": "win32",
+  "scenes": {
+    "hill": {
+      "frames": 120,
+      "fps": 60,
+      "p95": 16.8,
+      "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 (0x00002584) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "size": [
+        1584,
+        990
+      ],
+      "stats": {
+        "frame": 708,
+        "calls": 69,
+        "triangles": 1859890,
+        "points": 4080,
+        "lines": 0
+      }
+    },
+    "screen": {
+      "frames": 120,
+      "fps": 60,
+      "p95": 16.8,
+      "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 (0x00002584) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "size": [
+        1584,
+        990
+      ],
+      "stats": {
+        "frame": 9972,
+        "calls": 70,
+        "triangles": 1869314,
+        "points": 4464,
+        "lines": 0
+      }
+    },
+    "portrait": {
+      "frames": 120,
+      "fps": 60,
+      "p95": 16.8,
+      "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 (0x00002584) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "size": [
+        507,
+        1097
+      ],
+      "stats": {
+        "frame": 752,
+        "calls": 66,
+        "triangles": 1023469,
+        "points": 4080,
+        "lines": 0
+      }
+    }
+  }
+}
