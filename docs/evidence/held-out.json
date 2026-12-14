@@ -1,0 +1,15 @@
+{
+  "node": "v24.22.2",
+  "vertices": 60854,
+  "triangles": 105406,
+  "positionIndexSha256": "b4d84f2335d28339e945e33fac6cb534ffdffe8e3e49034eb98380eae926733a",
+  "glbBytes": 2337428,
+  "recipeBytes": 624,
+  "validation": {
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  },
+  "generationMs": 28.76,
+  "encodingMs": 29.15
+}

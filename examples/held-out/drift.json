@@ -1,0 +1,30 @@
+{
+  "format": "playce-drift/1",
+  "memory": {
+    "title": "잉크 여우",
+    "note": "활판 인쇄를 마치고 손끝에 남은 잉크로 작은 여우를 그렸다.",
+    "mood": "Tenderness",
+    "person": "Theo",
+    "date": "2026-11-03"
+  },
+  "motifs": [],
+  "genes": {
+    "seed": 3659501245,
+    "lobes": 16,
+    "arms": 8,
+    "filaments": 55,
+    "height": 0.8858434098633006,
+    "petals": 0.04,
+    "flare": 0,
+    "veil": 0.26,
+    "wave": 1.0452462046407163,
+    "beat": 1.6503503100248054,
+    "pollen": 0.85,
+    "colors": [
+      "#ff7398",
+      "#ffded0",
+      "#e44680",
+      "#bd74ff"
+    ]
+  }
+}

@@ -19,3 +19,14 @@ Recorded 2026-12-14 KST after read-only baseline inspection, before implementati
 
 No numeric budget was supplied. Use one bounded local prototype, no paid APIs or training. Pending decisions include retention, permitted cross-space links and whether a mobile host should use a web view or a native renderer.
 
+
+## Execution review · 14 December 2026
+
+**EXPERIMENT · PASS.** The following checks apply to the local lab. They do not resolve the product questions above.
+
+1. **Explore and return.** Inspected desktop and portrait captures in [the lab record](lab.md). Browser checks selected a neighboring bell using screen coordinates, followed the Sky branch to Paper Moons, and used arrow and reset controls. With reduced motion, an unchanged crop stayed byte-identical. On the final run, mean absolute channel error relative to the initial crop was 19.50 after orbiting and 0.0034 after reset on a 0–255 scale. A wheel input changed the rendered crop. Steady label anchors fixed a moving click target.
+2. **Author and recover.** The browser run cancelled a draft without changing the count, rejected an empty form, released Rooftop Waltz and verified four connections. Reload retained seven entries. Export, delete, invalid import rejection and successful replay were exercised. The storage-denied case surfaced a warning and the Curiosity entry had no links. Offline HTML opened with networking disabled. No off-origin HTTP requests were observed in the test.
+3. **Generate and transfer.** [Generator tests](../test/generation.test.js) checked input normalization, link reasons, geometry under isolated changes, bounds and finite data on three tiers. [Held-out results](evidence/held-out.json) cover timing and validation. The live browser imported the unseen recipe. The static GLB was read back and its positions and indices compared against the generated rest pose.
+4. **Run and constrain.** Unit tests, production build and [browser verification](../scripts/verify.js) passed. [Frame samples](evidence/metrics.json) cover settled exploration and trace states. The smaller layout used a desktop GPU. The bundle-size warning and real-device gap remain in the lab record.
+
+The implementation preserves a choice before acceptance and a path back to context. The host repository remained untouched. This experiment adds only a local sample collection and explicit recipe downloads. Existing records, credentials and private art were not copied into the lab. Real membership filtering, agent provenance, concurrent writes and product adoption remain outside the tested prototype.

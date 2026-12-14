@@ -1,0 +1,94 @@
+{
+  "browser": "158.0.8127.108",
+  "platform": "win32",
+  "scenes": {
+    "desktop": {
+      "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 (0x00002584) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "buffer": [
+        1440,
+        900
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "frame": 1060,
+      "calls": 44,
+      "triangles": 194690,
+      "points": 4460,
+      "lines": 0,
+      "geometries": 42,
+      "frames": 180,
+      "fps": 60,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "maxMs": 16.9
+    },
+    "desktop-trace": {
+      "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 (0x00002584) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "buffer": [
+        1440,
+        900
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "frame": 2528,
+      "calls": 54,
+      "triangles": 198588,
+      "points": 4460,
+      "lines": 8550,
+      "geometries": 52,
+      "frames": 180,
+      "fps": 60,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "maxMs": 17.1
+    },
+    "phone": {
+      "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 (0x00002584) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "buffer": [
+        526,
+        1139
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "frame": 1128,
+      "calls": 27,
+      "triangles": 85824,
+      "points": 2060,
+      "lines": 0,
+      "geometries": 25,
+      "frames": 180,
+      "fps": 60,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "maxMs": 17
+    },
+    "phone-trace": {
+      "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 (0x00002584) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "buffer": [
+        526,
+        1139
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "frame": 2592,
+      "calls": 30,
+      "triangles": 80940,
+      "points": 2060,
+      "lines": 8550,
+      "geometries": 28,
+      "frames": 180,
+      "fps": 60,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "maxMs": 17
+    }
+  }
+}
