@@ -4,11 +4,11 @@
   "form": "연주각",
   "meshCount": 4,
   "triangles": 47452,
-  "sha256": "e5933e489aab87102a0919baa88d32de32f7cbbf74e8ceeadd1e909325550720",
+  "sha256": "5472f4f4809aeba03644f3036b57337b42cd30a287e55dbcb0769f440e3d757e",
   "bytes": 3366972,
   "recipeBytes": 256,
-  "generationMs": 68.17,
-  "encodingMs": 16.56,
+  "generationMs": 77.73,
+  "encodingMs": 23.18,
   "errors": 0,
   "warnings": 0
 }

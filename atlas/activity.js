@@ -2,12 +2,12 @@ import { hash } from '../src/memory.js'
 export const actors = [
   {
     name: '소리',
-    body: '금빛 새',
+    body: '연주자',
     bio: '유나의 재즈와 피아노 기록에서 리듬을 찾아요. 빛의 간격을 정하고 선율을 만들어요.',
   },
   {
     name: '초점',
-    body: '푸른 렌즈',
+    body: '사진가',
     bio: '이든의 여행 사진을 모아요. 색을 채집하고 사진을 전시하거나 경유지를 찾아요.',
   },
 ]

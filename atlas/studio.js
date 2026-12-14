@@ -215,10 +215,11 @@ export function studio(catalog, app) {
   )
   $('memo').oncompositionend = () => $('memo').dispatchEvent(new Event('input'))
   function enter(profile) {
-    if (!catalog.library.some((p) => p.id === profile.id)) catalog.library.push(profile)
+    const added = !catalog.library.some((p) => p.id === profile.id)
+    if (added) catalog.library.push(profile)
     catalog.current = profile
     const ok = save()
-    app.enter(profile)
+    app.enter(profile, added)
     app.message(
       ok ? profile.input.title + ' · ' + profile.source : '저장할 수 없어 이번 방문에만 남아요.',
     )

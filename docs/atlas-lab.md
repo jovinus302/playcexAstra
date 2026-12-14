@@ -1,3 +1,5 @@
+> This is the earlier manual experiment. See [the current Drift lab](drift-autonomy.md) for the autonomous journey, animals, generated landscape materials and current evidence.
+
 # Drift · One valley, many contributions
 
 14 December 2026, KST. [Run the lab](../README.md) · [Proposition and review](atlas-proposition.md) · [Frame samples](atlas/metrics.json)
@@ -31,7 +33,7 @@ This makes a new action directly testable. The person can point to the source vi
 
 The [held-out input](../examples/atlas/held-out.json) describes drawing patterns on cooling hand-blown glass. It matches none of the supplied cues. The fallback makes a spring music pavilion. This is evidence of robust geometry generation on new text and **a semantic miss** for glassblowing. The generator has five designed families. It cannot infer a new craft or invent a working glass studio. Use the activity override to correct a category. No target mesh, reconstruction data, imported illustration, matching asset lookup or mesh cleanup was used.
 
-The [versioned input](../examples/atlas/held-out/world.drift.json) reproduces [the GLB](../examples/atlas/held-out/landmark.glb) with the pinned implementation. The historical format name `playce.drift.world/1` represents one place. Recipe exports omit photos, history and location assignments. The GLB contains vertex colors and geometry in a rest pose. Replaying motion, landscaping and activities requires the recipe and runtime. [Recorded run](../examples/atlas/held-out/metrics.json) on Node 24.22.2 took 68.17 ms for the recipe and geometry and 16.56 ms to encode. It produced 47,452 triangles, 4 meshes and 3,366,972 bytes. A separate reader and glTF validator found all four meshes and zero warnings or errors. Timings exclude process startup, validation, disk writes and GPU upload. No minimum, average or cross-device timing is inferred.
+The following example files were refreshed after updating the roof and trim colors. The [original sample](https://github.com/jovinus302/playcexAstra/tree/25d44a6/examples/atlas/held-out) remains available. The [versioned input](../examples/atlas/held-out/world.drift.json) reproduces [the GLB](../examples/atlas/held-out/landmark.glb) with the pinned implementation. The historical format name `playce.drift.world/1` represents one place. Recipe exports omit photos, history and location assignments. The GLB contains vertex colors and geometry in a rest pose. Replaying motion, landscaping and activities requires the recipe and runtime. [Recorded run](../examples/atlas/held-out/metrics.json) on Node 24.22.2 took 77.73 ms for the recipe and geometry and 23.18 ms to encode. It produced 47,452 triangles, 4 meshes and 3,366,972 bytes. A separate reader and glTF validator found all four meshes and zero warnings or errors. Timings exclude process startup, validation, disk writes and GPU upload. No minimum, average or cross-device timing is inferred.
 
 ### C · Compose with a camera and two places
 

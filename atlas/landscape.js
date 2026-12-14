@@ -1,3 +1,6 @@
+import { canopy } from '../highlands/canopy.js'
+import { finish } from '../highlands/finishes.js'
+import { clearRoad, sprays } from '../highlands/land.js'
 import { notes } from './notes.js'
 import * as T from 'three'
 import { random } from '../src/memory.js'
@@ -23,6 +26,7 @@ function garden(scene, p, compact) {
   const wood = new Batch(),
     leaves = new Batch(),
     jewels = new Batch()
+  const canopy = random(p.seed ^ 31462)
   const petals = [],
     petalTint = [],
     rng = random(p.seed ^ 785),
@@ -52,7 +56,14 @@ function garden(scene, p, compact) {
         const tint = rgb(zone.crown[j % 3]).multiplyScalar(
           Math.max(0.27, 0.58 + 0.64 * rng() + (q.y - end.y) * 0.23),
         )
-        leaves.orb(...q, r * 1.02, r * (ice ? 1.08 : 0.58), r, tint, [0, a, j * 0.32], near)
+        sprays(
+          leaves,
+          q,
+          r,
+          tint.lerp(rgb('#70865b'), near ? 0.18 : 0.38),
+          canopy,
+          near ? (compact ? 18 : 37) : 14,
+        )
         if (near)
           for (let k = 0; k < (compact ? 9 : 22); k++) {
             const phi = tau * flecks(),
@@ -78,16 +89,22 @@ function garden(scene, p, compact) {
       }
     }
   }
-  for (let i = 0; i < (compact ? 43 : 74); i++) {
+  for (let i = 0; i < (compact ? 11 : 19); i++) {
     const a = rng() * tau,
       r = 55 + 22 * rng(),
       x = r * cos(a),
       z = r * sin(a)
-    if ((z > 28 && Math.abs(x) < 30) || height(x, z) < 0.3 || (x < -36 && z < 1 && z > -48)) continue
+    if (
+      clearRoad(x, z) ||
+      (z > 28 && Math.abs(x) < 30) ||
+      height(x, z) < 0.3 ||
+      (x < -36 && z < 1 && z > -48)
+    )
+      continue
     tree(x, height(x, z), z, 3 + 6 * rng())
   }
   for (const [x, z, h] of [
-    [-15.8, 76, 7.5],
+    [-15.8, 76, 6.1],
     [15.3, 77, 6.7],
     [-17, 65, 7.7],
     [32, 62, 5.2],
@@ -99,18 +116,36 @@ function garden(scene, p, compact) {
     [-47, -17, 5.5],
   ]) {
     const y = height(x, z)
-    if (y > 0) tree(x, y, z, h, true)
+    if (!clearRoad(x, z) && y > 0) tree(x, y, z, h, true)
   }
-  const falls = new Batch()
+  const stone = new Batch(),
+    falls = new Batch()
   for (const [i, { x, y, z, radius: r }] of p.islands.entries()) {
-    wood.tube(x, y - r * 0.64, z, r, 0.21 * r, r * 1.29, ice ? '#485e8c' : '#73504c', null, 10)
+    stone.tube(x, y - r * 0.64, z, r, 0.21 * r, r * 1.29, ice ? '#485e8c' : '#73504c', null, 10)
     leaves.tube(x, y, z, r * 0.85, r * 1.04, r * 0.23, zone.ground[0], null, 12)
     for (let k = 0; k < 15; k++) {
       const a = (k * tau) / 15
       const s = 0.36 * r,
         px = x + r * 0.75 * cos(a),
         pz = z + r * 0.75 * sin(a)
-      wood.orb(px, y - s, pz, s, s * (1.04 + rng()), s, ice ? '#7988b6' : '#826759', [a, 0.2, 0])
+      stone.orb(px, y - s, pz, s, s * (1.04 + rng()), s, ice ? '#7988b6' : '#826759', [a, 0.2, 0])
+      for (let j = 0; j < 4; j++) {
+        const depth = s * (1.18 + 1.53 * flecks())
+        const u = px + sin(j * 2.37) * s * 0.41,
+          v = pz + cos(j * 2.37) * s * 0.41
+        stone.tube(
+          u,
+          y - depth * 0.54,
+          v,
+          s * 0.51,
+          s * (0.11 + 0.22 * flecks()),
+          depth,
+          '#574c46',
+          [0.07 * sin(a), a, 0.11 * cos(a)],
+          7,
+        )
+        leaves.beam(vec(u, y, v), vec(u + 0.36, y - depth * 0.75, v + 0.13), 0.053, '#537632', 4)
+      }
       leaves.orb(px, y, pz, s, s * 0.55, s, zone.ground[k % 2])
       if (k % 3 === 0) jewels.orb(px, y + 0.24 * r, pz, 0.165, 0.23, 0.165, '#ffc875')
     }
@@ -154,7 +189,8 @@ function garden(scene, p, compact) {
       )
     }
   }
-  wood.flush(scene, matte())
+  stone.flush(scene, finish('cliff', 3.6, 0.98))
+  wood.flush(scene, finish('bark', 3, 0.55))
   leaves.flush(scene, matte())
   const blooms = new T.BufferGeometry()
   blooms.setAttribute('position', new T.Float32BufferAttribute(petals, 3))
@@ -229,6 +265,7 @@ export function assemble(scene, profile, compact) {
   setLandscape(profile)
   terrain(root, compact, profile.zone)
   woodland(root, compact, profile)
+  const treetops = canopy(root, profile, compact)
   const grass = meadow(root, compact, profile),
     town = village(root, profile),
     air = garden(root, profile, compact)
@@ -266,6 +303,7 @@ export function assemble(scene, profile, compact) {
     pulses,
     step(t, phase, playing, beat, dt) {
       pulses.step(t, playing && dt > 0)
+      treetops(t)
       grass(t)
       town(t, phase)
       air(t, phase, beat)

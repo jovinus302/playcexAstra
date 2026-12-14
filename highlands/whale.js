@@ -106,11 +106,15 @@ function animal() {
     float a=cos(6.283185*v);
     float jaw=a+.08*sin(u*10.)+.25*smoothstep(.2,.55,u);
     float light=.45+.5*a;
-    vec3 ink=mix(vec3(.002,.01,.056),vec3(.02,.225,.45),light);
+    vec3 ink=mix(vec3(.002,.01,.056),vec3(.023,.135,.238),light);
     ink+=vec3(.017,.04,.098)*sin(u*26.+a*4.);
-    vec3 pearl=vec3(.85,.74,.53);
+    vec2 skin=vLocal.xy*.8+vLocal.z*.41;
+    float patches=.5+.5*sin(skin.x*2.1+sin(7.*skin.y))*cos(1.21*skin.y+.73*sin(2.36*skin.x));
+    float freckles=hash(floor(37.*skin));
+    ink=ink*(.77+.38*patches)+vec3(.045,.06,.078)*smoothstep(.63,.97,patches+.17*freckles);
+    vec3 pearl=vec3(.74,.67,.54)*(.87+.17*freckles);
     vec3 gold=vec3(1.5,.78,.216);
-    float seam=1.-smoothstep(.0,.038,abs(jaw+.18));
+    float seam=1.-smoothstep(.0,.038,abs(jaw+.18+.024*sin(u*135.+sin(u*47.))));
     float spots=stars(vec2(u*126.,v*57.));
     vec3 col=ink;
     if(k<.5){

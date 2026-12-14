@@ -88,7 +88,7 @@ export function gallery(scene, redraw) {
 }
 
 // The same tap can either visit a print or join the pod. Dragging always steers.
-export function picking(canvas, camera, pod, prints, onJoin, onPrint) {
+export function picking(canvas, camera, pod, prints, onJoin, onPrint, onScene) {
   const beam = new T.Raycaster()
   function hit(e) {
     beam.setFromCamera(
@@ -101,9 +101,14 @@ export function picking(canvas, camera, pod, prints, onJoin, onPrint) {
     )[0]
     if (card && card.distance < 24)
       return { label: '사진 속 장소로 돌아가기', choose: () => onPrint(card.object.userData.record) }
+    const scene = onScene?.(beam)
+    if (scene) return scene
     if (beam.intersectObjects(pod, false).length) return { label: '고래와 나란히 날기', choose: onJoin }
   }
   let tap = null
+  canvas.addEventListener('pointercancel', () => {
+    tap = null
+  })
   canvas.addEventListener('pointerdown', (e) => (tap = e.isPrimary ? [e.clientX, e.clientY] : null))
   canvas.addEventListener('pointermove', (e) => {
     if (tap && Math.hypot(tap[0] - e.clientX, tap[1] - e.clientY) > 5) tap = null

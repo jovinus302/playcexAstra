@@ -1,0 +1,30 @@
+{
+  "browser": "158.0.8127.108",
+  "platform": "win32",
+  "scenario": "First automated drive, separate production preview, no video or other lab tests",
+  "frames": 360,
+  "fps": 60,
+  "p95": 16.8,
+  "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 (0x00002584) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "size": [
+    1584,
+    990
+  ],
+  "stats": {
+    "frame": 8026,
+    "calls": 232,
+    "triangles": 2037596,
+    "points": 3790,
+    "lines": 0
+  },
+  "from": [
+    13.049666502449655,
+    14.454912047576338,
+    92.1549124981565
+  ],
+  "to": [
+    67.49799637654938,
+    4.954394811782676,
+    38.62281850097542
+  ]
+}

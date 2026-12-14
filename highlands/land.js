@@ -1,3 +1,4 @@
+import { finish } from './finishes.js'
 import * as T from 'three'
 import { random } from '../src/memory.js'
 export const { sin, cos, PI, abs, max, min, sqrt, pow } = Math
@@ -25,6 +26,25 @@ export function noise(x, z) {
 export const trail = (z) => -2 + 4.8 * sin((z - 79) * 0.194) + 0.28 * (z - 86) - 6.5 * smooth(69, 55, z)
 export const coast = (x, z) =>
   Math.hypot(x * 0.92, z) - 52 + 3 * sin(0.13 * x + 0.045 * z) + 2 * cos(0.18 * z + x * 0.071)
+// One grading profile shared by terrain, traffic, shoulders and roadside vegetation.
+export const roadAngle = (x, z) => Math.atan2(-0.92 * x, z)
+const radius = (a) =>
+  70 +
+  25 * Math.max(0, cos(a)) ** 10 +
+  6 * Math.max(0, sin(a - 0.61)) ** 10 +
+  1.8 * sin(5 * a) +
+  1.3 * sin(3 * a)
+export const roadGap = (x, z) => Math.abs(Math.hypot(x * 0.92, z) - radius(roadAngle(x, z)))
+const grade = (a) => 4.1 + 11.9 * Math.max(0, cos(a)) ** 7 + 1.25 * sin(3 * a) + 0.8 * sin(a * 5)
+export const roadPoint = (a, side = 0) =>
+  vec((-(radius(a) + side) * sin(a)) / 0.92, grade(a) + 0.092, (radius(a) + side) * cos(a))
+export const stops = { hill: 0, house: -1.38, village: 1.84 }
+export const pullout = (x, z) =>
+  Object.values(stops).some((a) => {
+    const p = roadPoint(a, -9)
+    return (x - p.x) ** 2 + (z - p.z) ** 2 < 101
+  })
+export const clearRoad = (x, z) => roadGap(x, z) < 7.6 || pullout(x, z)
 let relief = 1,
   offset = 0
 export function setLandscape(profile) {
@@ -40,7 +60,7 @@ export function height(x, z) {
     smooth(-3, 20, d) *
       (ridge + knoll + (noise(x * 0.033, z * 0.033) - 0.42) * 4 + noise(x * 0.14, z * 0.14) * 0.41)
   const meadow = smooth(68, 84, z) * smooth(120, 96, z) * smooth(35, 11, abs(x))
-  return mix(
+  const natural = mix(
     h +
       smooth(14, 55, d) *
         (1 - smooth(26, 50, z) * smooth(43, 23, abs(x))) *
@@ -48,6 +68,8 @@ export function height(x, z) {
     15.92 + 0.04 * (z - 85) + 0.45 * noise(x * 0.21, z * 0.17) + x * x * 0.011,
     meadow,
   )
+  const gap = roadGap(x, z)
+  return gap >= 13 ? natural : mix(grade(roadAngle(x, z)), natural, smooth(5.4, 13, gap))
 }
 export function floor(x, z) {
   // A wooden walkway connects the hill to the water stage.
@@ -107,18 +129,6 @@ export function put(parent, g, m = matte(), shadow = true) {
 const box = new T.BoxGeometry(1, 1, 1),
   ico = new T.IcosahedronGeometry(1, 0),
   ball = new T.IcosahedronGeometry(1, 1)
-function boughs() {
-  const p = []
-  const rim = (j) => {
-    const a = (j * tau) / 22,
-      r = j % 2 ? 0.56 : 1 + 0.13 * sin(13 * j)
-    return [r * cos(a), -0.45 + 0.09 * sin(j * 8) + (j % 2 ? 0.23 : 0), r * sin(a)]
-  }
-  for (let j = 0; j < 22; j++)
-    p.push(...rim(j), 0, 0.6, 0, ...rim(j + 1), ...rim(j), ...rim(j + 1), 0, -0.31, 0)
-  return geometry(p, [], [])
-}
-const pineSection = boughs()
 const up = vec(0, 1, 0),
   shapes = new Map()
 export class Batch {
@@ -191,8 +201,8 @@ export function terrain(scene, compact, zone) {
     idx = [],
     n = compact ? 222 : 345,
     r = 151
-  const grass1 = rgb(zone.ground[0]),
-    grass2 = rgb(zone.ground[1]),
+  const grass1 = rgb(zone.ground[0]).lerp(rgb('#365744'), 0.41),
+    grass2 = rgb(zone.ground[1]).lerp(rgb('#819340'), 0.34),
     path = rgb('#dca563')
   for (let i = 0; i <= n; i++)
     for (let j = 0; j <= n; j++) {
@@ -214,113 +224,29 @@ export function terrain(scene, compact, zone) {
         idx.push(k - n - 2, k - 1, k, k - n - 2, k, k - n - 1)
       }
     }
-  const ground = matte()
-  ground.onBeforeCompile = (s) => {
-    s.vertexShader =
-      'varying vec2 loc;\n' +
-      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nloc=position.xz;')
-    s.fragmentShader =
-      'varying vec2 loc;\n' +
-      s.fragmentShader.replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
-     vec2 q=floor(loc*21.);
-     diffuseColor.rgb*=.88+.22*fract(sin(dot(q,vec2(13.7,8.3)))*479.013);`,
-      )
-  }
+  const ground = finish('meadow', 6.1, 0.94)
   put(scene, geometry(p, colors, idx), ground, false)
-  // Continuous rings of ridged alpine peaks with snow accumulating on high shelves.
-  for (let l = 0; l < 3; l++) {
-    const pos = [],
-      col = [],
-      inds = [],
-      w = compact ? 242 : 424,
-      h = compact ? 23 : 42
-    for (let i = 0; i <= h; i++)
-      for (let j = 0; j <= w; j++) {
-        const t = i / h,
-          angle = (j / w) * tau
-        const r = 119 + l * 82 + t * 145
-        const x = sin(angle) * r,
-          z = cos(angle) * r
-        const shape = 1 - abs(t - 0.55) * 2
-        const k = angle * 6 + l * 25 + offset
-        const top = 55 * noise(k, 3) + 33 * noise(k * 3.3, 2) + 22 * noise(k * 10, 2)
-        const detail =
-          (noise(x * 0.043, z * 0.043) - 0.45) * 21 +
-          (noise(x * 0.13, z * 0.13) - 0.45) * 8 +
-          (noise(x * 0.42, z * 0.42) - 0.45) * 3
-        const y =
-          -18 + max(0, shape + 0.07) * (20 + l * 22 + top * (0.35 + l * 0.13) * relief + detail * 0.84)
-        pos.push(x, y, z)
-        const c = rgb(['#476859', '#505974', '#707491'][l]).lerp(
-          rgb('#bac1cc'),
-          0.46 * noise(x * 0.07, z * 0.07),
-        )
-        if (l)
-          c.lerp(
-            rgb('#fffaf6'),
-            smooth(
-              40 + 9 * l,
-              45 + 9 * l,
-              y - 16 * noise(x * 0.08, z * 0.09) - 12 * noise(x * 0.29, z * 0.3),
-            ),
-          )
-        else c.lerp(rgb('#325944'), smooth(55, 12, y))
-        col.push(c.r, c.g, c.b)
-        const a = i * (w + 1) + j
-        if (i && j) inds.push(a - w - 2, a - 1, a, a - w - 2, a, a - w - 1)
-      }
-    const geo = geometry(pos, col, inds)
-    const m = matte()
-    m.flatShading = true
-    put(scene, geo, m, false)
-  }
-}
-export function woodland(scene, compact, profile) {
-  const zone = profile.zone
-  const rng = random(profile.seed ^ 3518),
-    trees = new Batch(),
-    rocks = new Batch(),
-    close = new Batch()
-  function pine(b, x, z, h) {
-    const y = height(x, z)
-    b.tube(x, y + h * 0.26, z, 0.055 * h, 0.026 * h, 0.6 * h, '#5d3c32', null, 5)
-    const base =
-      zone.id === 'ice'
-        ? rgb('#4885ac').lerp(rgb('#ccefff'), rng())
-        : zone.id === 'gold'
-          ? rgb('#512e2e').lerp(rgb('#b75416'), rng())
-          : rgb('#14483a').lerp(rgb('#618039'), rng() * 0.94)
-    for (let i = 0; i < 4; i++) {
-      const f = 1 - i * 0.168
-      b.add(
-        pineSection,
-        x,
-        y + h * (0.43 + 0.147 * i),
-        z,
-        0.27 * h * f,
-        h * 0.49 * f,
-        0.26 * h * f,
-        base.clone().multiplyScalar(0.77 + i * 0.27),
-        [0.077 * rng(), rng() * 6, 0.1 * rng() - 0.05],
-      )
+  // A sloping granite skirt closes the playable terrain below the high ridge.
+  const apron = [],
+    shades = [],
+    faces = []
+  for (let i = 0; i <= 384; i++) {
+    const a = (tau * i) / 384
+    for (let j = 0; j <= 10; j++) {
+      const r = 142 + j * 7,
+        x = r * sin(a),
+        z = r * cos(a)
+      const k = apron.length / 3
+      apron.push(x, -8 + 34 * smooth(0, 5, j) + noise(0.044 * x, 0.044 * z) * 11, z)
+      shades.push(0.053, 0.092, 0.073)
+      if (i && j) faces.push(k - 12, k - 1, k, k - 12, k, k - 11)
     }
   }
-  for (let i = 0; i < (compact ? 1050 : 2100); i++) {
-    let x = rng() * 250 - 125,
-      z = rng() * 250 - 125
-    if (
-      coast(x, z) < 1.5 ||
-      noise(0.078 * x, z * 0.078) < 0.414 ||
-      (abs(x) < 19 && z > 28 && z < 105) ||
-      Math.hypot(x - 27, z - 58) < 14 ||
-      Math.hypot(x + 56, z + 20) < 22
-    )
-      continue
-    pine(trees, x, z, 1.8 + pow(rng(), 2) * 8)
-  }
-  trees.flush(scene, matte(), true)
+  put(scene, geometry(apron, shades, faces), finish('cliff', 19), false)
+}
+export function woodland(scene, compact, profile) {
+  const rng = random(profile.seed ^ 3518),
+    rocks = new Batch()
   for (let i = 0; i < 660; i++) {
     const a = rng() * tau,
       r = 50 + rng() * 11,
@@ -328,68 +254,49 @@ export function woodland(scene, compact, profile) {
       z = cos(a) * r
     if (z > 25 && abs(x + 12) < 4) continue
     const size = 0.22 + rng() ** 3 * 1.82
-    rocks.orb(
-      x,
-      height(x, z) - 0.17,
-      z,
-      size,
-      size * 0.67,
-      size * 0.91,
-      rgb('#858277').lerp(rgb('#55515c'), rng()),
-      [rng(), a, rng()],
-    )
+    if (!clearRoad(x, z))
+      rocks.orb(
+        x,
+        height(x, z) - 0.17,
+        z,
+        size,
+        size * 0.67,
+        size * 0.91,
+        rgb('#858277').lerp(rgb('#55515c'), rng()),
+        [rng(), a, rng()],
+      )
   }
   for (let i = 0; i < 420; i++) {
     const z = 56 + rng() * 44,
       x = trail(z) + (rng() - 0.5) * 4,
       r = 0.02 + rng() ** 4 * 0.21
-    rocks.orb(x, height(x, z), z, r * 1.3, r * 0.54, r, rgb('#987552').lerp(rgb('#ffdeae'), rng()), [
-      rng(),
-      rng(),
-      rng(),
+    if (!clearRoad(x, z))
+      rocks.orb(x, height(x, z), z, r * 1.3, r * 0.54, r, rgb('#987552').lerp(rgb('#ffdeae'), rng()), [
+        rng(),
+        rng(),
+        rng(),
+      ])
+  }
+  rocks.flush(scene, finish('cliff', 2.65), false)
+}
+const sprig = geometry(
+  [0, 0.06, 0, -0.52, 0.13, 0.45, -0.37, 0.19, 0.76, 0, 0.48, 1, 0.44, 0.04, 0.69, 0.49, -0.08, 0.32],
+  [],
+  [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5],
+)
+export function sprays(batch, point, radius, color, rng, count) {
+  for (let i = 0; i < count; i++) {
+    const a = i * 2.39996,
+      slope = rng() - 0.38,
+      d = radius * (0.19 + 0.8 * rng()),
+      l = radius * (0.29 + 0.52 * rng())
+    const y = radius * (rng() - 0.5) * 0.73
+    const tint = color.clone().multiplyScalar(0.39 + 0.68 * rng() + (y / radius) * 0.54)
+    batch.add(sprig, point.x + d * sin(a), point.y + y, point.z + d * cos(a), l, l * 0.73, l, tint, [
+      slope,
+      a,
+      rng() - 0.4,
+      'YXZ',
     ])
   }
-  rocks.flush(scene, matte(), false)
-  for (const [x, z, h] of [
-    [-18, 77, 10],
-    [-20, 76, 13],
-    [-19, 70, 9],
-    [16, 79, 8],
-    [18, 77, 10],
-    [16, 70, 5],
-    [28, 68, 9],
-    [24, 54, 6],
-    [-27, 60, 8],
-    [-8, 96, 11],
-    [10, 98, 12],
-  ])
-    pine(close, x, z, h)
-  // Orchard trees with a layered crown.
-  for (let i = 0; i < 75; i++) {
-    const x = rng() * 176 - 88,
-      z = rng() * 176 - 88
-    if (coast(x, z) < 3 || (abs(x) < 30 && z > 30) || Math.hypot(x + 56, z + 20) < 22) continue
-    const h = 3.5 + rng() * 4,
-      y = height(x, z)
-    close.tube(x, y + h * 0.29, z, h * 0.029, h * 0.05, h * 0.65, '#50372a')
-    const tone = zone.crown[Math.floor(rng() * 3)]
-    for (let j = 0; j < 9; j++) {
-      const off = vec(
-        x + sin(j * 2.4) * h * 0.26,
-        y + h * (0.65 + 0.08 * rng() + 0.3 * (1 - j / 9)),
-        z + cos(j * 2.4) * h * 0.24,
-      )
-      close.beam(vec(x, y + h * 0.3, z), off, 0.09, '#704331')
-      close.orb(
-        ...off,
-        h * 0.255,
-        h * 0.213,
-        h * 0.25,
-        rgb(tone).multiplyScalar(0.65 + rng() * 0.62),
-        [rng(), j, rng()],
-        true,
-      )
-    }
-  }
-  close.flush(scene)
 }

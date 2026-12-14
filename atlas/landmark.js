@@ -53,7 +53,7 @@ export function landmark(recipe) {
     wheel = new Batch(),
     crown = new Batch()
   const root = new T.Group()
-  const trim = zone.accent
+  const trim = rgb(zone.accent).lerp(rgb('#44271a'), 0.72)
   let pivot = 0,
     top = 0
   const raised = family === 0
@@ -102,7 +102,14 @@ export function landmark(recipe) {
         }
       }
       for (const h of [0.12, 2.83]) body.box(0, y + h, 0, r * 2.84, 0.27, r * 2.84, trim)
-      eave(body, y + 3.1, r + 1.88, i === tiers - 1 ? 2.5 : 1.47, zone.roof, curvature)
+      eave(
+        body,
+        y + 3.1,
+        r + 1.88,
+        i === tiers - 1 ? 2.5 : 1.47,
+        rgb(zone.roof).lerp(rgb('#1f2329'), 0.78),
+        curvature,
+      )
     }
     pivot = tiers * 4.12 + 2.83
     body.tube(0, pivot, 0, 0.075, 0.39, 3.5, gold)
@@ -188,8 +195,14 @@ export function landmark(recipe) {
       const a = (k * tau) / 14
       lit.box(...polar(3.93, a, 4.54), 1.12, 4.72, 0.14, accent, [-0.11 * cos(a), a, 0])
       body.beam(polar(4.44, a, 1.4), polar(3.52, a, 7.59), 0.126, gold)
-      const end = vec(0, 12, 0)
-      body.beam(polar(3.52, a, 7.59), end, 0.12, gold)
+      let post = polar(3.52, a, 7.59)
+      for (let n = 1; n <= 7; n++) {
+        const f = (n * PI) / 14
+        const tip = polar(3.52 * cos(f), a, 7.59 + 4.41 * sin(f))
+        body.beam(post, tip, 0.072, gold)
+        if (n % 2 === 1) body.beam(tip, polar(3.52 * cos(f), a + tau / 14, tip.y), 0.041, wood)
+        post = tip
+      }
       for (let j = 0; j < 2; j++) {
         const r = j ? 2.63 : 4.1
         wheel.orb(
@@ -234,6 +247,13 @@ export function landmark(recipe) {
       }
     }
     lit.orb(0, pivot, 0, 2.37, 2.37, 2.37, accent, null, true)
+    const barrel = (u) => vec(u * 3.19, 7.67 + 1.68 * u, 1.35 * u)
+    body.beam(barrel(-1.03), barrel(0.64), 0.49, gold, 22)
+    body.beam(barrel(0.64), barrel(1.18), 0.58, wood, 22)
+    for (const s of [-1, -0.76, 0, 0.31, 0.65, 1.16])
+      body.beam(barrel(s), barrel(s + 0.033), 0.639, gold, 22)
+    lit.beam(barrel(1.19), barrel(1.21), 0.507, '#66bedd', 22)
+    body.tube(0, 6.41, 0, 0.24, 0.61, 2.65, gold, null, 18)
     body.tube(0, 3, 0, 1.69, 2.24, 5.75, navy)
     top = pivot + 6
   }
@@ -269,7 +289,7 @@ export function landmark(recipe) {
     root,
     top: top * recipe.size,
     step(t, phase, beat, energy) {
-      glow.material.color.setScalar(0.91 + phase * 2.32 + beat * 2.1)
+      glow.material.color.setScalar(0.17 + phase ** 2 * 2.71 + beat * 2.1)
       if (family === 3) rotor.rotation.z = sin(t * 0.74) * 0.53 + energy * 0.3
       else if (family === 1) rotor.rotation.z = t * 0.42 + energy * 0.48
       else rotor.rotation.y = t * (family === 0 ? 0.3 : 0.53) + energy * 0.58

@@ -1,4 +1,5 @@
 // Run after npm run build. Use a clean browser context per scenario.
+import { verifySocial } from './verify-social.js'
 import { verifyAtlas } from './verify-atlas.js'
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -96,7 +97,8 @@ const mode = async (p, i) => {
 const distance = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]))
 try {
   const atlasOnly = process.argv.includes('--atlas')
-  if (!atlasOnly) {
+  const socialOnly = process.argv.includes('--social')
+  if (!atlasOnly && !socialOnly) {
     const p = await setup()
     await p.waitForTimeout(1200)
     await snap(p, 'day')
@@ -286,14 +288,15 @@ try {
     assert.equal((await records(same)).length, 1)
     await same.close()
   }
-  await verifyAtlas({ setup, snap, read, ready, settled, sample })
+  if (!socialOnly) await verifyAtlas({ setup, snap, read, ready, settled, sample })
+  if (socialOnly) await verifySocial({ setup, read, ready, sample })
   assert.deepEqual(errors, [])
   assert.deepEqual(external, [])
   await writeFile(
-    folder + (atlasOnly ? '/atlas-metrics.json' : '/metrics.json'),
+    folder + (socialOnly ? '/social-metrics.json' : atlasOnly ? '/atlas-metrics.json' : '/metrics.json'),
     JSON.stringify(report, null, 2) + '\n',
   )
-  if (!atlasOnly)
+  if (!atlasOnly && !socialOnly)
     console.log(
       'PASS. Travel, pod, score, photograph, show, recall, replay, deletion, touch, reduced motion, storage denial and offline.',
     )

@@ -1,0 +1,150 @@
+{
+  "samples": 983,
+  "lastSimulationTime": 100.895,
+  "phases": [
+    {
+      "at": "hill",
+      "start": 0.418,
+      "mode": "idle",
+      "path": 0,
+      "maxCameraStep": 0,
+      "maxTurn": 0,
+      "maxPeriod": 0.1
+    },
+    {
+      "at": "hill",
+      "start": 1.547,
+      "mode": "offer",
+      "path": 0,
+      "maxCameraStep": 1.015,
+      "maxTurn": 2.306,
+      "maxPeriod": 0.129
+    },
+    {
+      "at": "hill",
+      "start": 5.775,
+      "mode": "reply",
+      "path": 0,
+      "maxCameraStep": 0.008,
+      "maxTurn": 0.149,
+      "maxPeriod": 0.1
+    },
+    {
+      "at": "hill",
+      "start": 9.703,
+      "mode": "idle",
+      "path": 0,
+      "maxCameraStep": 3.845,
+      "maxTurn": 3.32,
+      "maxPeriod": 0.128
+    },
+    {
+      "at": "hill",
+      "start": 18.903,
+      "mode": "board",
+      "path": 0,
+      "maxCameraStep": 1.669,
+      "maxTurn": 5.574,
+      "maxPeriod": 0.178
+    },
+    {
+      "at": "hill",
+      "start": 26.506,
+      "mode": "drive",
+      "path": 118.291,
+      "maxCameraStep": 1.651,
+      "maxTurn": 2.072,
+      "maxPeriod": 0.117
+    },
+    {
+      "at": "hill",
+      "start": 37.689,
+      "mode": "arrive",
+      "path": 0.004,
+      "maxCameraStep": 0.434,
+      "maxTurn": 1.116,
+      "maxPeriod": 0.133
+    },
+    {
+      "at": "house",
+      "start": 43.389,
+      "mode": "offer",
+      "path": 0,
+      "maxCameraStep": 1.413,
+      "maxTurn": 8.996,
+      "maxPeriod": 0.117
+    },
+    {
+      "at": "house",
+      "start": 47.723,
+      "mode": "reply",
+      "path": 0,
+      "maxCameraStep": 0.027,
+      "maxTurn": 0.509,
+      "maxPeriod": 0.117
+    },
+    {
+      "at": "house",
+      "start": 51.556,
+      "mode": "idle",
+      "path": 0,
+      "maxCameraStep": 4.813,
+      "maxTurn": 4.422,
+      "maxPeriod": 0.117
+    },
+    {
+      "at": "house",
+      "start": 60.089,
+      "mode": "board",
+      "path": 0,
+      "maxCameraStep": 5.299,
+      "maxTurn": 6.508,
+      "maxPeriod": 0.117
+    },
+    {
+      "at": "house",
+      "start": 65.856,
+      "mode": "drive",
+      "path": 234.424,
+      "maxCameraStep": 3.382,
+      "maxTurn": 2.567,
+      "maxPeriod": 0.179
+    },
+    {
+      "at": "house",
+      "start": 81.979,
+      "mode": "arrive",
+      "path": 0.024,
+      "maxCameraStep": 0.4,
+      "maxTurn": 1.135,
+      "maxPeriod": 0.117
+    },
+    {
+      "at": "village",
+      "start": 87.779,
+      "mode": "offer",
+      "path": 0,
+      "maxCameraStep": 1.468,
+      "maxTurn": 10.043,
+      "maxPeriod": 0.1
+    },
+    {
+      "at": "village",
+      "start": 91.979,
+      "mode": "reply",
+      "path": 0,
+      "maxCameraStep": 0.009,
+      "maxTurn": 0.166,
+      "maxPeriod": 0.1
+    },
+    {
+      "at": "village",
+      "start": 95.879,
+      "mode": "idle",
+      "path": 0,
+      "maxCameraStep": 1.868,
+      "maxTurn": 2.417,
+      "maxPeriod": 0.116
+    }
+  ]
+}

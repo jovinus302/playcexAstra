@@ -44,7 +44,8 @@
       <p id="lead"></p>
       <button id="make" class="glass"><i data-symbol="star"></i>기억 더하기</button>
       <button id="ride" class="glass">이동 취향</button>
-      <button id="connect" class="cream"><i data-symbol="camera"></i>사진 잇기</button>
+      <button id="follow" class="cream">나루 따라가기</button>
+      <button id="connect" title="사진 잇기" class="glass"><i data-symbol="camera"></i></button>
       <button id="act" class="cream" hidden></button>
       <button id="listen" class="glass" hidden></button>
       <div id="keys" aria-label="함께 연주하기" hidden>
@@ -95,6 +96,11 @@
       <button id="held" aria-label="장소에 이을 사진"><img alt="현장에서 담은 사진" /></button>
       <button id="abandon" class="glass">취소</button>
     </div>
+    <aside id="dispatch" hidden>
+      <div><small id="where"></small><b id="headline"></b><span id="speech"></span></div>
+      <button class="glass" id="observe">함께 보기</button>
+    </aside>
+    <button hidden id="myAgent" class="glass">나루 · 나</button>
     <section id="trail" hidden>
       <button title="숨기기" id="dismiss"><i data-symbol="x"></i></button>
       <b id="taskTitle" role="status"></b><span id="stepInfo"></span>
@@ -107,14 +113,29 @@
       <button class="close glass" id="journalClose" title="닫기"><i data-symbol="x"></i></button>
       <small>DRIFT &nbsp;/&nbsp; COMPANIONS</small>
       <h2>동행 활동</h2>
-      <p>
-        <b>소리 · 금빛 새</b><br />유나의 피아노와 재즈에서 리듬을 익혔어요. 빛의 간격과 선율을 만듭니다.
+      <p class="privacy">
+        가상 인물 · 이 기기에서 화면을 보고 있을 때만 규칙에 따라 활동해요. 실제 초대는 보내지 않아요.
       </p>
-      <p>
-        <b>초점 · 푸른 렌즈</b><br />이든의 여행 사진에서 색을 모아요. 사진을 전시하고 경유지를
-        표시합니다.
-      </p>
-      <p class="privacy">가상 기록과 기기 내 규칙으로 재현합니다. 창을 닫으면 활동이 멈춥니다.</p>
+      <div id="portraits"></div>
+      <button id="resumeFollow" class="glass">나루 따라가기</button>
+      <details id="sharing">
+        <summary>동행이 쓸 수 있는 기억</summary>
+        <p>
+          각자 자신의 기록에서 하나씩 골라 색과 리듬만 나눠요. 체크를 풀면 그 기록으로 함께 만든 풍경과
+          후속 작업도 사라져요.
+        </p>
+        <div id="scope"></div>
+      </details>
+      <div id="visits">
+        <button class="glass" data-host="hill">언덕에 초대</button
+        ><button class="glass" data-host="house">유나의 집</button
+        ><button class="glass" data-host="village">빌리지</button>
+      </div>
+      <div class="teamTitle">
+        <strong>함께 만든 풍경</strong><button class="glass" id="suspend"></button>
+      </div>
+      <div id="changes"></div>
+      <h3>직접 이은 사진</h3>
       <button id="startLink" class="cream">지금 풍경 잇기</button>
       <div id="activities"></div>
     </dialog>

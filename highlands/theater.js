@@ -1,3 +1,4 @@
+import { weave } from './weave.js'
 import * as T from 'three'
 import { random } from '../src/memory.js'
 import { Batch, vec, rgb, tau, PI, sin, cos, mix, smooth } from './land.js'
@@ -63,8 +64,28 @@ export function theater(scene) {
     bulbs.orb(...fn(i), 0.124, 0.17, 0.124, '#ffcc6e')
   }
   for (const x of [-9, 9]) b.tube(x, 7, 0.5, 0.066, 0.13, 13, frame)
-  b.flush(group)
-  fabric.flush(screenRig)
+  for (const s of [-1, 1]) {
+    fabric.beam(vec(0, 14.36, 0.44), vec(8.8 * s, 11.37, 0.44), 0.22, plank)
+    fabric.beam(vec(0, 11.43, 0.4), vec(0, 14.36, 0.4), 0.167, frame)
+    fabric.beam(vec(0, 11.43, 0.4), vec(4.34 * s, 12.88, 0.4), 0.121, frame)
+    for (let j = 0; j < 8; j++) {
+      const p = j / 7
+      fabric.beam(
+        vec(8.84 * s * p, 14.36 - 3.013 * p, -0.59),
+        vec(8.84 * s * p, 14.36 - 3.013 * p, 1.35),
+        0.087,
+        plank,
+      )
+    }
+    for (let j = 0; j < 11; j++) {
+      const x = 2.04 * s,
+        z = 18 + j * 1.77
+      b.tube(x, 1.77, z, 0.05, 0.063, 1.36, frame)
+      if (j !== 10) b.box(x, 1.98, z + 0.89, 0.121, 0.116, 1.796, plank)
+    }
+  }
+  b.flush(group, weave(6, 2.37, 0.76))
+  fabric.flush(screenRig, weave(6, 1.69, 0.73))
   const mat = new T.MeshBasicMaterial({ vertexColors: true })
   bulbs.flush(group, mat, false)
   const banner = new T.MeshBasicMaterial({ color: '#ffe2a9', side: T.FrontSide })

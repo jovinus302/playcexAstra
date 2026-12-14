@@ -24,7 +24,7 @@ const sourceCapture = (canvas) => {
   return { photo: thumb.toDataURL('image/jpeg', 0.86), colors }
 }
 export function continuity(scene, camera, catalog, app) {
-  const spirits = companions(scene)
+  const spirits = companions(scene, app.people.slice(0, 2))
   const outputs = new Map()
   let history = [],
     current = null,
@@ -166,6 +166,7 @@ export function continuity(scene, camera, catalog, app) {
     } else $('trail').hidden = true
   }
   function journal() {
+    app.journal()
     const list = $('activities')
     list.replaceChildren()
     for (const j of history) {
@@ -216,7 +217,7 @@ export function continuity(scene, camera, catalog, app) {
       row.append(line)
       list.append(row)
     }
-    if (!history.length) list.textContent = '풍경을 담고 사진을 기억에 이어 보세요.'
+    if (!history.length) list.textContent = '직접 연결한 사진이 아직 없어요.'
     if (!panel.open) panel.showModal()
   }
   $('agents').onclick = journal
@@ -414,7 +415,7 @@ export function continuity(scene, camera, catalog, app) {
                   : current.first,
           }
         : null
-      spirits.move(t, camera, task, still ? 1 : Math.min(1, jobTime / 3.9))
+      if (task) spirits.move(t, camera, task, still ? 1 : Math.min(1, jobTime / 3.9))
     },
   }
 }

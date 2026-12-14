@@ -63,7 +63,10 @@ export function pilot(camera, canvas, reduce, onMode) {
     flight = null,
     zoom = 1,
     cinema = 0,
-    follow = null
+    follow = null,
+    watch = null,
+    shot = null,
+    transition = null
   const keys = new Set(),
     touch = new Map()
   let invalid = false,
@@ -76,6 +79,8 @@ export function pilot(camera, canvas, reduce, onMode) {
     keys.clear()
     stick = [0, 0]
     follow = null
+    watch = null
+    document.body.classList.remove('watching')
   }
   function fly(to, duration = 3, lift = 8) {
     zoom = 1
@@ -120,6 +125,8 @@ export function pilot(camera, canvas, reduce, onMode) {
     invalid = true
     flight = null
     follow = null
+    watch = null
+    document.body.classList.remove('watching')
     if (mode === 3 || (mode === 0 && !walkable(pose.position.x, pose.position.z))) {
       mode = 1
       onMode(mode)
@@ -207,6 +214,22 @@ export function pilot(camera, canvas, reduce, onMode) {
       invalid = true
     },
     choose,
+    watch(group) {
+      set(1)
+      flight = null
+      zoom = 1
+      shot = null
+      transition = null
+      watch = group
+      document.body.classList.add('watching')
+      invalid = true
+    },
+    get watching() {
+      return !!watch
+    },
+    release() {
+      interrupt()
+    },
     join(whale) {
       set(3)
       cinema = 0
@@ -241,7 +264,40 @@ export function pilot(camera, canvas, reduce, onMode) {
     },
     update(dt) {
       invalid = false
-      if (flight) {
+      if (watch) {
+        const goal = watch()
+        const next = look(goal.eye, goal.at)
+        camera.userData.focus = goal.eye.distanceTo(goal.at) * 1.26
+        const nextShot = goal.shot ?? 'artifact'
+        if (nextShot !== shot) {
+          const distance = pose.position.distanceTo(next.position)
+          const from = pose.position.clone()
+          transition = {
+            from,
+            yaw: pose.yaw,
+            pitch: pose.pitch,
+            elapsed: 0,
+            duration: Math.min(2.57, 0.9 + distance * 0.023),
+            lift: Math.min(11, distance * 0.13),
+          }
+          shot = nextShot
+        }
+        const f = transition
+        if (f) {
+          f.elapsed += dt
+          const k = reduce.matches ? 1 : smooth(0, f.duration, f.elapsed)
+          const p = f.from.clone().lerp(next.position, k)
+          p.y += sin(PI * k) * f.lift
+          const clearance = smooth(0, 0.18, k) * (1 - smooth(0.78, 1, k))
+          p.y += Math.max(0, floor(p.x, p.z) + 1.05 - p.y) * clearance
+          pose = {
+            position: p,
+            yaw: f.yaw + k * angleTo(f.yaw, next.yaw),
+            pitch: mix(f.pitch, next.pitch, k) - sin(k * PI) * 0.11,
+          }
+          if (k === 1) transition = null
+        } else pose = next
+      } else if (flight) {
         const f = flight
         f.t += dt
         if (follow) f.to = besideWhale(0)

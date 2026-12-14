@@ -1,3 +1,6 @@
+import { weave } from './weave.js'
+import { finish } from './finishes.js'
+import { clearRoad } from './land.js'
 import * as T from 'three'
 import { random } from '../src/memory.js'
 import { Batch, sin, cos, tau, PI, rgb, height, trail, vec, put, smooth } from './land.js'
@@ -7,20 +10,23 @@ const wood = '#64382a',
   white = '#ffeecc'
 export function village(scene, profile) {
   const teal = profile.zone.roof,
-    tile = profile.zone.id === 'ice' ? '#8387bb' : profile.zone.id === 'bloom' ? '#904248' : '#9e4024'
-  const town = new Batch(),
+    tile = profile.zone.id === 'ice' ? '#8387bb' : profile.zone.id === 'bloom' ? '#4c4745' : '#7d482a'
+  const masonry = new Batch(),
+    shingles = new Batch(),
+    town = new Batch(),
     windows = new Batch(),
     lamps = new Batch(),
     trim = new Batch(),
     rng = random(profile.seed ^ 2254)
   function home(x, z, s, tower = false) {
+    if (clearRoad(x, z)) return
     const y = height(x, z) - 0.3,
       h = tower ? 8 : 2.6
     const roof = rng() < 0.68 ? tile : teal,
-      clay = rgb('#f0c18a').lerp(rgb('#fff6d9'), rng())
+      clay = rgb('#866343').lerp(rgb('#d6b68b'), rng())
     town.box(x, y + ((h - 2) * s) / 2, z, 3.86 * s, (h + 2) * s, 3.54 * s, clay)
     for (const sign of [-1, 1]) {
-      town.box(x + sign * 1.03 * s, y + (h + 0.67) * s, z, 2.72 * s, 0.29 * s, 4.44 * s, roof, [
+      shingles.box(x + sign * 1.03 * s, y + (h + 0.67) * s, z, 2.72 * s, 0.29 * s, 4.44 * s, roof, [
         0,
         0,
         -sign * 0.71,
@@ -138,24 +144,24 @@ export function village(scene, profile) {
   for (let k = 0; k < 13; k++) {
     const x = -57 + k * 8,
       z = -39
-    town.box(x, 4, z, 1.55, 12, 2.75, '#897267')
-    town.box(x + 4, 9.39, z, 8.05, 1.2, 2.79, '#b48c6a')
+    masonry.box(x, 4, z, 1.55, 12, 2.75, '#897267')
+    masonry.box(x + 4, 9.39, z, 8.05, 1.2, 2.79, '#b48c6a')
     for (let j = 0; j < 11; j++) {
       const a = (PI * (j + 0.5)) / 11
-      town.box(
+      masonry.box(
         x + 4 + 3.92 * cos(a),
         5.57 + 3.87 * sin(a),
         z,
         1.7,
         1.27,
         2.88,
-        j % 2 ? '#a88671' : '#c69975',
+        j % 2 ? '#847664' : '#9d8e72',
         [0, 0, a],
       )
     }
     for (let side of [-1, 1]) {
-      town.box(x + 4, 10.46, z + side * 1.22, 8, 0.13, 0.13, wood)
-      town.box(x, 10.4, z + side * 1.22, 0.29, 1.42, 0.29, wood)
+      masonry.box(x + 4, 10.46, z + side * 1.22, 8, 0.13, 0.13, wood)
+      masonry.box(x, 10.4, z + side * 1.22, 0.29, 1.42, 0.29, wood)
       lamps.orb(x, 11.18, z + side * 1.22, 0.18, 0.22, 0.18, white)
     }
   }
@@ -166,7 +172,7 @@ export function village(scene, profile) {
       const z = 90 - i * 2.15,
         x = trail(z) + side * (1.98 + 0.22 * sin(i)),
         y = height(x, z)
-      if ((side > 0 && i < 4) || i === 7) {
+      if ((side > 0 && i < 8) || i === 7) {
         a = null
         continue
       }
@@ -182,6 +188,7 @@ export function village(scene, profile) {
     const z = 83 - i * 2.9,
       x = trail(z) + (i % 2 ? -1.86 : 1.87),
       y = height(x, z)
+    if (z > 74 && x > -4) continue
     trim.tube(x, y + 0.7, z, 0.055, 0.067, 1.69, wood)
     trim.tube(x, y + 1.68, z, 0.17, 0.17, 0.43, brass)
     lamps.tube(x, y + 1.7, z, 0.181, 0.187, 0.31, '#ffab35')
@@ -189,8 +196,10 @@ export function village(scene, profile) {
   }
   const lighting = new T.MeshBasicMaterial({ vertexColors: true })
   const lampMat = new T.MeshBasicMaterial({ vertexColors: true })
-  town.flush(scene)
-  trim.flush(scene)
+  masonry.flush(scene, weave(7, 2.41, 0.94))
+  shingles.flush(scene, weave(5, 1.83, 0.94))
+  town.flush(scene, finish('grain', 3.7, 0.54))
+  trim.flush(scene, finish('bark', 2, 0.4))
   lamps.flush(scene, lampMat, false)
   windows.flush(scene, lighting, false)
   return (time, phase) => {

@@ -1,0 +1,14 @@
+Drift landscape materials
+
+Poly Haven assets are available under CC0 1.0, https://polyhaven.com/license
+License https://creativecommons.org/publicdomain/zero/1.0/
+Source assets used in the live world, each fetched as a 1k asset with the publisher's checksum verified.
+
+https://polyhaven.com/a/aerial_grass_rock     ground diffuse
+https://polyhaven.com/a/bark_brown_02         bark diffuse
+https://polyhaven.com/a/brown_planks_03       boarding and timber diffuse
+https://polyhaven.com/a/rock_face             stone diffuse
+https://polyhaven.com/a/worn_asphalt          road diffuse
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky  HDR sky and environment lighting
+
+The panorama ridge.png, cutout atlas grove.png, and surface atlas surfaces.png were generated with the OpenAI image generation tool for this project on 14 December 2026. These are synthetic photographs. No imagery or geometry from Sunwind, Afterlight or the Playce reference repositories is included. The red touring car, horse, animal companions and locations use local procedural geometry. No vehicle trademark is part of the model.

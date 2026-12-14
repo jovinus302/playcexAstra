@@ -1,3 +1,5 @@
+import { society } from '../atlas/society.js'
+import '../atlas/social.css'
 import * as T from 'three'
 import { hash } from '../src/memory.js'
 import '@fontsource-variable/dm-sans/index.css'
@@ -63,6 +65,7 @@ const hud = ui(
       else journey(locations[i].title, vec(...locations[i].pin), () => player.travel(i))
     },
     strike(i) {
+      social.observe('key', active.keys[i], active)
       sites.all.get(active.id).pulses.strike(i, time)
       dirty = true
     },
@@ -121,6 +124,9 @@ function resize() {
 }
 resize()
 window.addEventListener('resize', resize)
+window.addEventListener('drift-texture', () => {
+  dirty = true
+})
 reduce.addEventListener('change', () => (dirty = true))
 canvas.addEventListener('webglcontextrestored', () => (dirty = true))
 const started = performance.now()
@@ -233,7 +239,8 @@ studio(catalog, {
     camera.clearViewOffset()
     dirty = true
   },
-  enter(profile) {
+  enter(profile, added) {
+    if (added) social.observe('place', profile.seed % 256, profile)
     const fresh = !!draft
     draft = null
     sites.clear()
@@ -243,12 +250,24 @@ studio(catalog, {
   },
   erase(p) {
     flow.erase(p)
+    social.erase(p)
     sync()
     dirty = true
   },
   message: hud.message,
 })
+const social = society(scene, camera, catalog, {
+  dirty() {
+    dirty = true
+  },
+  message: hud.message,
+  track: player.watch,
+  leave: () => player.release(),
+  favorite: () => favorite,
+})
 const flow = continuity(scene, camera, catalog, {
+  people: social.people,
+  journal: social.journal,
   dirty() {
     dirty = true
   },
@@ -317,7 +336,15 @@ function previewCamera() {
   camera.setViewOffset(w, h, mobile ? 0 : -Math.min(204, w * 0.21), mobile ? h * 0.253 : 0, w, h)
   camera.updateMatrixWorld()
 }
-picking(canvas, camera, whales.pod, prints.frames, () => player.join(whales.pod[0]), hud.recall)
+picking(
+  canvas,
+  camera,
+  whales.pod,
+  prints.frames,
+  () => player.join(whales.pod[0]),
+  hud.recall,
+  social.pick,
+)
 function orient(state) {
   const w = canvas.clientWidth,
     h = canvas.clientHeight
@@ -374,6 +401,7 @@ function orient(state) {
     }
   }
   if (state.flight && state.mode !== 3) index = state.latest
+  if (player.watching) index = 0
   hud.update(index, phase, !!showing, state.mode, day)
 }
 let sample,
@@ -389,6 +417,7 @@ if (new URLSearchParams(location.search).has('measure')) {
     read: () => ({
       time,
       phase,
+      social: social.report,
       linking: flow.linking,
       activities: flow.report,
       travel: trip.state,
@@ -438,6 +467,7 @@ function tick(ms) {
     !dirty &&
     !sample &&
     !flow.busy &&
+    !social.busy &&
     !trip.active &&
     !player.moving &&
     !player.invalid &&
@@ -455,11 +485,32 @@ function tick(ms) {
   const lift = stage.step(time, phase, still)
   whales(time, phase, lift)
   prints.step(time)
+  if (!flow.linking && !draft && !trip.active) {
+    flow.step(dt, time, still)
+    social.step(dt, {
+      phase,
+      whale: whales.pod[0].position,
+      still,
+      busy: flow.busy,
+      linking: flow.linking,
+      trip,
+    })
+  }
   if (flow.linking) flow.map()
   else if (trip.active) trip.update(dt)
   else if (draft) previewCamera()
   else orient(player.update(dt))
-  flow.step(dt, time, still)
+  if (flow.linking || draft || trip.active) {
+    flow.step(dt, time, still)
+    social.step(dt, {
+      phase,
+      whale: whales.pod[0].position,
+      still,
+      busy: flow.busy,
+      linking: flow.linking,
+      trip,
+    })
+  }
   const ambient = draft ? draft.daylight : phase
   motion(time, ambient)
   const playing = !draft && hud.performing

@@ -11,6 +11,7 @@
     "atlas": "node scripts/atlas.js",
     "generate": "node scripts/generate.js",
     "verify": "node scripts/verify.js",
+    "verify:social": "node scripts/verify.js --social",
     "verify:atlas": "node scripts/verify.js --atlas"
   },
   "dependencies": {

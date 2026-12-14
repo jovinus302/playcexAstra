@@ -1,0 +1,23 @@
+{
+  "browser": "158.0.8127.108",
+  "platform": "win32",
+  "scenes": {
+    "sharedDrive": {
+      "frames": 120,
+      "fps": 41.6,
+      "p95": 33.4,
+      "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 (0x00002584) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "size": [
+        1584,
+        990
+      ],
+      "stats": {
+        "frame": 5994,
+        "calls": 237,
+        "triangles": 2243844,
+        "points": 30570,
+        "lines": 0
+      }
+    }
+  }
+}
