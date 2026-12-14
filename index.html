@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Playce · Drift Highlands</title>
+    <title>Playce · Drift</title>
     <link rel="icon" href="./wind.svg" />
   </head>
   <body>
@@ -24,6 +24,12 @@
       </div>
       <div class="actions">
         <button class="glass" id="sound" title="음악 켜기"><i data-symbol="mute"></i></button>
+        <button class="glass" id="agents" title="동행 활동">
+          <i data-symbol="companions"></i><span>동행</span>
+        </button>
+        <button class="glass" id="worlds" title="기억 지도">
+          <i data-symbol="star"></i><span>기억</span>
+        </button>
         <button class="glass" id="album" title="내 상영 기록">
           <i data-symbol="album"></i><span>기록</span>
         </button>
@@ -36,7 +42,16 @@
       <small id="tag"></small>
       <h1 id="location"></h1>
       <p id="lead"></p>
+      <button id="make" class="glass"><i data-symbol="star"></i>기억 더하기</button>
+      <button id="ride" class="glass">이동 취향</button>
+      <button id="connect" class="cream"><i data-symbol="camera"></i>사진 잇기</button>
+      <button id="act" class="cream" hidden></button>
       <button id="listen" class="glass" hidden></button>
+      <div id="keys" aria-label="함께 연주하기" hidden>
+        <button title="첫 음 · 5">5</button><button title="두 번째 음 · 6">6</button
+        ><button title="세 번째 음 · 7">7</button><button title="네 번째 음 · 8">8</button
+        ><button title="다섯 번째 음 · 9">9</button>
+      </div>
     </div>
     <div id="stick" aria-label="이동 조이스틱"><b></b></div>
     <footer>
@@ -62,6 +77,155 @@
     <dialog id="panel">
       <button class="close glass" title="닫기"><i data-symbol="x"></i></button>
       <div id="inside"></div>
+    </dialog>
+    <div id="roadHud">
+      <strong id="journey" class="glass"></strong>
+      <div class="glass">
+        <button id="park">잠시 멈춤</button><button id="side">시점 전환</button
+        ><button id="arrive">바로 도착</button><button id="dismount">내리기</button>
+      </div>
+    </div>
+    <div id="bind">
+      <div class="caption">
+        <small>DRIFT &nbsp;/&nbsp; CONNECT</small><strong>사진을 장소로 끌거나 장소를 누르세요</strong>
+      </div>
+      <div id="targets"></div>
+      <button id="nextTargets" class="glass" hidden></button>
+      <div id="thread" hidden></div>
+      <button id="held" aria-label="장소에 이을 사진"><img alt="현장에서 담은 사진" /></button>
+      <button id="abandon" class="glass">취소</button>
+    </div>
+    <section id="trail" hidden>
+      <button title="숨기기" id="dismiss"><i data-symbol="x"></i></button>
+      <b id="taskTitle" role="status"></b><span id="stepInfo"></span>
+      <div class="meter"><div id="taskBar"></div></div>
+      <div>
+        <button id="respond" class="glass"></button><button id="undo" class="glass">되돌리기</button>
+      </div>
+    </section>
+    <dialog id="journal">
+      <button class="close glass" id="journalClose" title="닫기"><i data-symbol="x"></i></button>
+      <small>DRIFT &nbsp;/&nbsp; COMPANIONS</small>
+      <h2>동행 활동</h2>
+      <p>
+        <b>소리 · 금빛 새</b><br />유나의 피아노와 재즈에서 리듬을 익혔어요. 빛의 간격과 선율을 만듭니다.
+      </p>
+      <p>
+        <b>초점 · 푸른 렌즈</b><br />이든의 여행 사진에서 색을 모아요. 사진을 전시하고 경유지를
+        표시합니다.
+      </p>
+      <p class="privacy">가상 기록과 기기 내 규칙으로 재현합니다. 창을 닫으면 활동이 멈춥니다.</p>
+      <button id="startLink" class="cream">지금 풍경 잇기</button>
+      <div id="activities"></div>
+    </dialog>
+    <dialog id="garage">
+      <button class="close glass" id="garageClose" title="닫기"><i data-symbol="x"></i></button>
+      <small>DRIFT &nbsp;/&nbsp; ON THE ROAD</small>
+      <h2>어떻게 이동할까요?</h2>
+      <p>입력한 단어로 이동 수단을 찾거나 직접 고르세요. 다음 이동에도 적용돼요.</p>
+      <form id="vehicle">
+        <input
+          id="taste"
+          maxlength="80"
+          placeholder="예: 페라리를 좋아해요"
+          aria-label="이동 취향"
+        /><button class="cream">출발</button>
+      </form>
+      <div class="places">
+        <button data-ride="car"><b>01</b>붉은 스포츠카</button
+        ><button data-ride="horse"><b>02</b>밤색 말과 승마</button
+        ><button data-ride="walk"><b>03</b>자유 산책과 활공</button>
+      </div>
+      <p id="rideHelp" class="privacy">호숫길 자동 주행 · W 가속 · S 감속 · V 시점</p>
+    </dialog>
+    <dialog id="studio" aria-label="기억 더하기">
+      <div class="paper">
+        <button class="glass close" id="cancel" title="취소"><i data-symbol="x"></i></button>
+        <small>DRIFT &nbsp;/&nbsp; MEMORY</small>
+        <h2>기억 더하기</h2>
+        <div id="examples">
+          <button data-set="0">장미 정원</button><button data-set="1">제주 일주</button
+          ><button data-set="2">필름 사진</button>
+        </div>
+        <div class="controls">
+          <label
+            >출처<select id="source">
+              <option>직접 기록</option>
+              <option>외부 메모</option>
+              <option>외부 일정</option>
+            </select></label
+          >
+          <label
+            >활동<select id="activity">
+              <option value="auto">글에서 찾기</option>
+              <option value="route">여행 코스</option>
+              <option value="gallery">사진 전시</option>
+              <option value="garden">식물 정원</option>
+              <option value="stars">천체 관측</option>
+              <option value="music">음악</option>
+            </select></label
+          >
+        </div>
+        <textarea
+          id="memo"
+          maxlength="180"
+          rows="2"
+          placeholder="예를 들어, 별이 쏟아지는 겨울 바다에서 찍은 사진"
+        ></textarea>
+        <div class="controls">
+          <label
+            >함께한 친구<select id="friend">
+              <option value="0">유나 · 연주자</option>
+              <option value="1">이든 · 사진가</option>
+            </select></label
+          >
+          <label
+            >풍경<select id="climate">
+              <option value="auto">기억에서 찾기</option>
+              <option value="bloom">봄꽃</option>
+              <option value="gold">가을</option>
+              <option value="ice">설원</option>
+            </select></label
+          >
+        </div>
+        <div class="controls">
+          <label
+            >장소 이름<input type="text" id="worldName" maxlength="24" placeholder="자동으로 짓기"
+          /></label>
+          <label
+            >건물 크기<select id="size">
+              <option value="-1">작게</option>
+              <option value="0" selected>보통</option>
+              <option value="1">크게</option>
+            </select></label
+          >
+        </div>
+        <p id="finding" role="status"></p>
+        <div class="accept">
+          <button id="switchView" class="glass">전체 풍경</button
+          ><button id="keep" class="cream">계곡에 더하기</button>
+        </div>
+        <p class="privacy">키워드로 제안해요. 활동을 직접 바꿀 수 있어요.</p>
+      </div>
+    </dialog>
+    <dialog id="library" aria-label="기억 지도">
+      <button class="close glass" id="shelfClose" title="닫기"><i data-symbol="x"></i></button>
+      <small>PLAYCE &nbsp;/&nbsp; DRIFT</small>
+      <h2>기억 지도</h2>
+      <div id="collection"></div>
+      <div class="transfer">
+        <button id="readWorld" class="glass">외부 기록 가져오기</button
+        ><button id="newWorld" class="cream"><i data-symbol="star"></i>기억 더하기</button>
+      </div>
+      <input type="file" id="file" accept=".json,.txt" hidden />
+      <p>선택한 기억 내보내기</p>
+      <div class="transfer">
+        <button id="json" class="glass">기억 · JSON</button
+        ><button id="glb" class="glass">건축물 · GLB</button>
+      </div>
+      <p class="privacy" id="fileStatus" role="status">
+        JSON에 입력한 글이 포함돼요. 사진은 제외됩니다.
+      </p>
     </dialog>
     <script type="module" src="./highlands/main.js"></script>
   </body>

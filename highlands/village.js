@@ -4,15 +4,15 @@ import { Batch, sin, cos, tau, PI, rgb, height, trail, vec, put, smooth } from '
 const wood = '#64382a',
   dark = '#302336',
   brass = '#cd8441',
-  white = '#ffeecc',
-  tile = '#bb4624',
-  teal = '#277073'
-export function village(scene) {
+  white = '#ffeecc'
+export function village(scene, profile) {
+  const teal = profile.zone.roof,
+    tile = profile.zone.id === 'ice' ? '#8387bb' : profile.zone.id === 'bloom' ? '#904248' : '#9e4024'
   const town = new Batch(),
     windows = new Batch(),
     lamps = new Batch(),
     trim = new Batch(),
-    rng = random(2254)
+    rng = random(profile.seed ^ 2254)
   function home(x, z, s, tower = false) {
     const y = height(x, z) - 0.3,
       h = tower ? 8 : 2.6
@@ -159,80 +159,6 @@ export function village(scene) {
       lamps.orb(x, 11.18, z + side * 1.22, 0.18, 0.22, 0.18, white)
     }
   }
-  // Copper observatory and moving brass star chart.
-  const X = 19,
-    Z = 53,
-    H = height(23, 55)
-  const base = H + 9.8
-  town.tube(X, H + 2.8, Z, 4.5, 5.4, 13.5, '#f6c585', null, 24)
-  for (let i = 0; i < 20; i++) {
-    const a = (i * tau) / 20,
-      x = X + cos(a) * 4.76,
-      z = Z + sin(a) * 4.76
-    town.tube(x, H + 4.2, z, 0.17, 0.32, 10, wood)
-    if (i % 2 === 0) {
-      const u = a + 0.15
-      town.box(X + 4.76 * cos(u), H + 6.4, Z + 4.76 * sin(u), 0.24, 3, 1.03, dark, [0, -u, 0])
-      windows.box(X + 4.88 * cos(u), H + 6.48, Z + 4.88 * sin(u), 0.21, 2.66, 0.78, '#ffb24e', [
-        0,
-        -u,
-        0,
-      ])
-    }
-  }
-  for (const y of [-5.4, -2.0, -0.7, 0])
-    town.tube(X, base + y, Z, y === 0 ? 5.6 : 5.1, 5.07, 0.44, wood, null, 32)
-  const dome = new T.SphereGeometry(1, 36, 22, 0, tau, 0, PI / 2)
-  town.add(dome, X, base, Z, 5.04, 4.84, 5.04, teal)
-  for (let i = 0; i < 12; i++)
-    town.add(new T.TorusGeometry(5.06, 0.065, 5, 22, PI), X, base, Z, 1, 0.96, 1, brass, [
-      0,
-      (i * PI) / 12,
-      0,
-    ])
-  town.tube(X, base + 5.1, Z, 0.74, 0.89, 1.15, wood)
-  town.tube(X, base + 6.65, Z, 0.025, 0.98, 2.05, brass)
-  const scope = vec(X - 3, base + 3, Z + 1),
-    end = scope.clone().add(vec(-6, 3.4, 0.8))
-  town.beam(scope, end, 0.81, '#294055', 18)
-  for (let i = 0; i <= 6; i++) {
-    const p = scope.clone().lerp(end, i / 6)
-    town.beam(p, p.clone().add(vec(-0.22, 0.13, 0.03)), i === 6 ? 1.16 : 0.92, brass, 20)
-  }
-  town.beam(
-    end.clone().add(vec(-0.238, 0.137, 0.032)),
-    end.clone().add(vec(-0.286, 0.164, 0.039)),
-    0.93,
-    '#152843',
-    24,
-  )
-  for (let i = 0; i < 32; i++) {
-    const a = (i * tau) / 32,
-      x = X + cos(a) * 5.82,
-      z = Z + sin(a) * 5.82
-    town.beam(vec(x, base - 2.38, z), vec(x, base - 1.24, z), 0.052, brass)
-    town.beam(
-      vec(x, base - 1.24, z),
-      vec(X + cos(a + tau / 32) * 5.82, base - 1.24, Z + sin(a + tau / 32) * 5.82),
-      0.071,
-      wood,
-    )
-  }
-  town.tube(X, base - 2.38, Z, 5.97, 5.85, 0.21, wood, null, 40)
-  home(X - 4, Z + 5, 1.25)
-  const rings = new T.Group()
-  rings.position.set(X, base + 8.8, Z)
-  for (let i = 0; i < 3; i++) {
-    const ring = new T.Mesh(
-      new T.TorusGeometry(2.22 + i * 0.39, 0.062, 5, 54),
-      new T.MeshStandardMaterial({ color: '#fdad42', emissive: '#bc5624', emissiveIntensity: 0.54 }),
-    )
-    ring.rotation.x = i * 0.66
-    ring.rotation.y = i * 1.3
-    rings.add(ring)
-  }
-  lamps.orb(X, base + 8.8, Z, 0.65, 0.65, 0.65, '#ffd577', null, true)
-  scene.add(rings)
   // Hill fences, stakes and pennants.
   for (let side of [-1, 1]) {
     let a
@@ -268,8 +194,6 @@ export function village(scene) {
   lamps.flush(scene, lampMat, false)
   windows.flush(scene, lighting, false)
   return (time, phase) => {
-    rings.rotation.y = time * 0.37
-    rings.rotation.z = sin(time * 0.4) * 0.3
     lighting.color.setScalar(0.09 + smooth(0.36, 0.93, phase) * 3.5)
     lampMat.color.setScalar(0.8 + smooth(0.28, 0.8, phase) * 4)
   }

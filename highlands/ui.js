@@ -1,7 +1,12 @@
+import { tasks, purpose } from '../atlas/activity.js'
 import { icon } from '../src/icons.js'
 import { locations } from './pilot.js'
-import { scores, sound } from './music.js'
+import { albumKey } from '../atlas/recipe.js'
+import { scores, sound, tune } from './music.js'
+import { hash } from '../src/memory.js'
 const paths = {
+  companions:
+    '<circle cx="9" cy="8" r="3.4"/><path d="M2 20c0-8 14-8 14 0M16 5a3.3 3.3 0 0 1 0 6.4M18 14c2 .5 4 2.2 4 5"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
   moon: '<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>',
   album:
@@ -17,7 +22,7 @@ const paths = {
 }
 const svg = (name) => (paths[name] ? icon('x').replace(/<path.*\/>/, paths[name]) : icon(name))
 const $ = (id) => document.getElementById(id)
-const key = 'playce.highlands.projections.1'
+
 function validPose(record) {
   return (
     Array.isArray(record.vantage?.p) &&
@@ -35,31 +40,39 @@ function validPose(record) {
     ].every(Number.isFinite)
   )
 }
-export function ui(app) {
+export function ui(app, world) {
+  let key = albumKey(world)
+  tune(world)
   const panel = $('panel'),
     inside = $('inside'),
     audio = sound()
   const modes = Array.from(document.querySelectorAll('nav button'))
-  let track = 0,
+  let track = world.input.friend,
     screenTrack = 0,
     records = [],
     notice,
     previewing = false,
     resume = false
-  try {
-    records = JSON.parse(localStorage.getItem(key) || '[]').filter(
-      (r) =>
-        typeof r?.url === 'string' &&
-        r.url.startsWith('data:image/jpeg;base64,') &&
-        [0, 1].includes(r.track) &&
-        Number.isInteger(r.index) &&
-        locations[r.index] &&
-        validPose(r),
-    )
-  } catch {
-    records = []
+  const memory = new Map()
+  function loadRecords() {
+    try {
+      records =
+        memory.get(key) ??
+        JSON.parse(localStorage.getItem(key) || '[]').filter(
+          (r) =>
+            typeof r?.url === 'string' &&
+            r.url.startsWith('data:image/jpeg;base64,') &&
+            [0, 1].includes(r.track) &&
+            Number.isInteger(r.index) &&
+            locations[r.index] &&
+            validPose(r),
+        )
+    } catch {
+      records = []
+    }
+    app.exhibit(records)
   }
-  app.exhibit(records)
+  loadRecords()
   const pins = locations.map((loc, i) => {
     const pin = document.createElement('button')
     pin.className = 'pin glass'
@@ -86,7 +99,7 @@ export function ui(app) {
   }
   function go(i) {
     panel.close()
-    app.travel(i)
+    app.go(i)
   }
   function show(body) {
     inside.innerHTML = body
@@ -107,7 +120,7 @@ export function ui(app) {
               '"><b>0' +
               (i + 1) +
               '</b><div>' +
-              l.title +
+              (i === 0 ? '나의 언덕' : l.title) +
               '<span>' +
               l.sub +
               '</span></div>' +
@@ -121,7 +134,7 @@ export function ui(app) {
   }
   function recall(record) {
     panel.close()
-    app.revisit(record.vantage)
+    app.revisit(record.vantage, record.place)
     music(record.track)
     message('사진을 담은 구도와 시간대로 돌아갑니다')
   }
@@ -140,8 +153,7 @@ export function ui(app) {
     records.forEach((record, i) => {
       const row = document.createElement('div')
       row.innerHTML =
-        '<button class="replay"><img alt=""><div>' +
-        locations[record.index].title +
+        '<button class="replay"><img alt=""><div><b></b>' +
         '<span>' +
         scores[record.track].title +
         ' · 다시 상영</span></div></button><button title="저장한 사진 내려받기">' +
@@ -149,6 +161,7 @@ export function ui(app) {
         '</button><button title="이 기록 지우기">' +
         svg('trash') +
         '</button>'
+      row.querySelector('b').textContent = record.title ?? locations[record.index].title
       row.querySelector('img').src = record.url
       const [replay, download, del] = row.querySelectorAll('button')
       replay.onclick = () => start(record, false)
@@ -179,6 +192,7 @@ export function ui(app) {
   }
   function save() {
     app.exhibit(records)
+    memory.set(key, records)
     try {
       localStorage.setItem(key, JSON.stringify(records))
       return true
@@ -209,7 +223,7 @@ export function ui(app) {
     panel.close()
     music(record.track)
   }
-  function compose(url, index, vantage) {
+  function compose(url, index, vantage, link) {
     resume = audio.active
     let selection = track
     show(
@@ -234,7 +248,7 @@ export function ui(app) {
           .join('') +
         '</div><div class="accept"><button id="again" class="glass">다시 담기</button><button id="play" class="cream">' +
         svg('movie') +
-        '호수에 상영하기</button></div><p class="privacy">가상 친구와의 체험 · 이 기기에만 저장됩니다</p>',
+        '호수에 상영하기</button></div><button id="weave" class="glass">사진을 장소에 잇기</button><p class="privacy">가상 친구와의 체험 · 이 기기에만 저장됩니다</p>',
     )
     inside.querySelector('img').src = url
     const buttons = inside.querySelectorAll('#scores button')
@@ -248,8 +262,23 @@ export function ui(app) {
           buttons.forEach((v, j) => v.setAttribute('aria-pressed', i === j))
         }),
     )
+    $('weave').onclick = () => {
+      panel.close()
+      link()
+    }
     $('again').onclick = () => panel.close()
-    $('play').onclick = () => start({ url, index, track: selection, vantage }, true)
+    $('play').onclick = () =>
+      start(
+        {
+          url,
+          index,
+          track: selection,
+          vantage,
+          title: index === 1 ? world.input.title : locations[index].title,
+          place: hash(world.id),
+        },
+        true,
+      )
   }
   $('map').onclick = places
   $('album').onclick = album
@@ -259,7 +288,7 @@ export function ui(app) {
     syncAudio()
   }
   $('home').onclick = () => {
-    app.day(0.21)
+    app.day(world.daylight)
     go(0)
   }
   $('snap').onclick = $('shoot').onclick = () => app.capture()
@@ -270,7 +299,7 @@ export function ui(app) {
   $('help').onclick = () =>
     show(
       title('PLAYCE · DRIFT', '계곡을 걷는 법') +
-        '<p>하늘을 나는 고래를 누르면 나란히 비행합니다. 장소를 누르면 그곳까지 날아갑니다. 도중에 화면을 끌면 그 자리에서 여행을 이어갈 수 있어요.</p><p>WASD 또는 방향키로 이동하고 드래그로 둘러보세요. 휠이나 두 손가락으로 확대하고, 활공 중에는 Q와 E로 높이를 바꿉니다.</p><p>1–4 시점 전환 · C 사진 · M 장소 · H 화면 숨기기 · Esc 돌아가기</p><p>풍경을 찍고 친구의 곡을 고르면 영사 도우미가 해질녘의 호수 극장을 엽니다. 이 체험은 가상 인물과 기기 내 규칙으로 작동합니다.</p><button id="full" class="glass">전체 화면 전환</button>',
+        '<p>기억 더하기에서 글을 쓰고 활동을 고르세요. 여행 코스, 전시, 정원, 별자리, 음악마다 다른 장소가 생겨요. 기억 메뉴에서 메모나 일정을 가져오고 장소를 내보낼 수 있어요.</p><p>사진 잇기를 눌러 한 장소에 사진을 놓으세요. 두 동행이 사진과 기록을 함께 써요. 동행 메뉴에서 작업을 다시 보거나 되돌릴 수 있어요. 이동 취향에서는 스포츠카와 승마를 체험해 보세요.</p><p>하늘을 나는 고래를 누르면 나란히 비행합니다. 장소를 누르면 그곳까지 날아갑니다. 도중에 화면을 끌면 그 자리에서 여행을 이어갈 수 있어요.</p><p>WASD 또는 방향키로 이동하고 드래그로 둘러보세요. 휠이나 두 손가락으로 확대하고, 활공 중에는 Q와 E로 높이를 바꿉니다.</p><p>1–4 시점 전환 · C 사진 · M 장소 · H 화면 숨기기 · Esc 돌아가기</p><p>풍경을 찍고 친구의 곡을 고르면 영사 도우미가 해질녘의 호수 극장을 엽니다. 이 체험은 가상 인물과 기기 내 규칙으로 작동합니다.</p><button id="full" class="glass">전체 화면 전환</button>',
     )
   inside.addEventListener('click', (e) => {
     if (e.target.id === 'full') {
@@ -298,7 +327,16 @@ export function ui(app) {
   modes.forEach((b, i) => (b.onclick = () => app.choose(i)))
   document.querySelectorAll('button[title]').forEach((b) => b.setAttribute('aria-label', b.title))
   window.addEventListener('keydown', (e) => {
-    if (panel.open || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
+    if (
+      document.body.classList.contains('riding') ||
+      document.querySelector('dialog[open]') ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.altKey ||
+      e.repeat
+    )
+      return
+    if (!$('keys').hidden && /^[5-9]$/.test(e.key)) keys[Number(e.key) - 5].click()
     if ('1234'.includes(e.key)) app.choose(+e.key - 1)
     if (e.code === 'KeyM') places()
     if (e.code === 'KeyC') app.capture()
@@ -333,8 +371,60 @@ export function ui(app) {
     document.body.classList.toggle('cinema', i === 3)
     $('exit').hidden = i !== 3
   }
+  const keys = Array.from($('keys').querySelectorAll('button'))
+  keys.forEach(
+    (key, i) =>
+      (key.onclick = () => {
+        const cue = world.input.friend
+        if (!audio.active || track !== cue) music(cue)
+        audio.strike(world.keys[i])
+        app.strike(i)
+        key.getAnimations().forEach((a) => a.cancel())
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+          key.animate(
+            [{ background: '#fff5b4', transform: 'translateY(-5px)' }, { transform: 'none' }],
+            { duration: 440 },
+          )
+      }),
+  )
   let last = -1
+  function assign(profile) {
+    const friend = profile.input.friend
+    locations[0].title = '바람 언덕'
+    locations[1].title = profile.form
+    locations[1].sub = tasks[purpose(profile)].label + ' · ' + (friend ? '이든' : '유나')
+    locations[2].sub = scores[1 - friend].artist + '의 ' + scores[1 - friend].instrument
+    pins[0].innerHTML = svg('camera') + '나의 언덕'
+    pins[1].innerHTML =
+      svg({ route: 'map', music: 'note', gallery: 'camera' }[purpose(profile)] ?? 'star') + profile.form
+  }
+  assign(world)
   return {
+    perform(output) {
+      const i = world.input.friend
+      scores[i].notes = output.notes
+      scores[i].tempo = output.tempo
+      music(i)
+    },
+    get performing() {
+      return audio.active && audio.track === world.input.friend
+    },
+    get beat() {
+      return audio.beat
+    },
+    change(profile) {
+      pending++
+      audio.stop()
+      syncAudio()
+      world = profile
+      track = profile.input.friend
+      tune(profile)
+      key = albumKey(profile)
+      assign(world)
+      loadRecords()
+      last = -1
+    },
+    surface: () => world,
     mode,
     message,
     compose,
@@ -343,13 +433,19 @@ export function ui(app) {
     update(index, phase, playing, modeIndex, targetPhase) {
       const aerial = modeIndex === 2
       const listen = $('listen'),
-        cue = index === 2 ? 1 : 0
-      listen.hidden = aerial || (index !== 1 && index !== 2)
+        cue = index === 2 ? 1 - world.input.friend : world.input.friend
+      const action = purpose(world)
+      $('connect').hidden = aerial || index !== 0
+      $('act').hidden = aerial || index !== 1 || action === 'music'
+      if (!$('act').hidden && $('act').textContent !== tasks[action].action)
+        $('act').textContent = tasks[action].action
+      $('keys').hidden = aerial || index !== 1 || action !== 'music'
+      listen.hidden = aerial || (index !== 1 && index !== 2) || (index === 1 && action !== 'music')
       if (!listen.hidden) {
         const label =
           track === cue && audio.active
             ? '듣기 멈추기'
-            : scores[cue].artist + '의 ' + scores[cue].instrument + ' 듣기'
+            : scores[cue].artist + '의 ' + scores[cue].instrument + (index === 1 ? ' 연주하기' : ' 듣기')
         if (listen.textContent !== label) {
           listen.innerHTML = svg('note') + label
           listen.onclick = () => {
@@ -361,18 +457,40 @@ export function ui(app) {
               svg('note') +
               (audio.active
                 ? '듣기 멈추기'
-                : scores[cue].artist + '의 ' + scores[cue].instrument + ' 듣기')
+                : scores[cue].artist +
+                  '의 ' +
+                  scores[cue].instrument +
+                  (index === 1 ? ' 연주하기' : ' 듣기'))
           }
         }
       }
       if (index !== last || aerial !== $('intro').classList.contains('aerial')) {
         $('intro').classList.toggle('aerial', aerial)
         last = index
-        $('location').textContent = aerial ? '드리프트 계곡' : locations[index].title
+        $('location').textContent = aerial
+          ? '드리프트 계곡'
+          : index === 1
+            ? world.input.title
+            : locations[index].title
         $('tag').textContent = aerial
           ? 'HIGHLANDS  /  360°'
-          : ['WINDRISE', 'STARFALL', 'SUNSET VILLAGE', 'LUMIÈRE'][index] + '  /  0' + (index + 1)
+          : [
+              ['BLOSSOM', 'SUNSET', 'AURORA'][['bloom', 'gold', 'ice'].indexOf(world.zone.id)],
+              {
+                music: 'DUET',
+                gallery: 'EXHIBITION',
+                route: 'ITINERARY',
+                stars: 'STARGAZING',
+                garden: 'GARDEN',
+              }[action],
+              'SUNSET VILLAGE',
+              'LUMIÈRE',
+            ][index] +
+            '  /  0' +
+            (index + 1)
       }
+      $('make').hidden = index !== 0 || aerial
+      $('ride').hidden = index !== 0 || aerial
       const lead = aerial
         ? '장소를 선택해 내려가거나 원하는 곳으로 이동하세요.'
         : playing && index === 3
@@ -380,12 +498,11 @@ export function ui(app) {
           : [
               records.length
                 ? '걸린 사진을 누르면 그 순간으로 돌아가요.'
-                : scores[track].artist +
-                  '의 ' +
-                  scores[track].instrument +
-                  '에 나의 풍경을 더해 보세요.',
-              '유나가 별을 보며 쓴 곡이 도착했어요.',
-              '이든이 마을의 저녁을 뮤직박스에 담았어요.',
+                : '여행, 사진, 별, 정원, 음악을 이 풍경에 더해 보세요.',
+              action === 'music'
+                ? scores[cue].artist + '의 반주에 맞춰 아래 건반을 눌러 보세요.'
+                : world.source + ' · ' + world.input.memory,
+              scores[cue].artist + '의 노래가 마을에 울려 퍼져요.',
               '내 사진과 친구의 음악이 만나는 곳.',
             ][index]
       if ($('lead').textContent !== lead) $('lead').textContent = lead

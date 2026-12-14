@@ -15,7 +15,7 @@ test('the meadow footpath meets the pier and continues to the front row', () => 
   }
   assert.ok(!walkable(-23, 1))
   assert.ok(!walkable(-12, 25.6))
-  assert.ok(!walkable(20, 54))
+  assert.ok(!walkable(17, 49))
 })
 test('entering walk mode above water, buildings and viewpoints has a dry exit', () => {
   for (const [x, , z] of [...locations.map((l) => l.eye), [0, 100, 0], [20, 32, 54], [-12, 8, 25.6]]) {

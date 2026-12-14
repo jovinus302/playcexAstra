@@ -8,8 +8,10 @@
     "build": "vite build && node scripts/standalone.js",
     "preview": "vite preview",
     "test": "node --test test/*.test.js",
+    "atlas": "node scripts/atlas.js",
     "generate": "node scripts/generate.js",
-    "verify": "node scripts/verify.js"
+    "verify": "node scripts/verify.js",
+    "verify:atlas": "node scripts/verify.js --atlas"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",

@@ -10,7 +10,7 @@ float cloud(vec2 q){
 const sky = `
 varying vec3 ray;
 uniform vec3 sun;
-uniform float time,dusk,night;
+uniform float time,dusk,night,ice;
 ${noise}
 void main(){
  vec3 d=normalize(ray);
@@ -31,6 +31,13 @@ void main(){
  color=mix(color,mass*(1.-night*.908),clouds);
  color+=smoothstep(.995,1.,hash(floor(d.xz/(.09+h)*400.)))*night*smoothstep(.05,.4,h)*1.18;
  color+=vec3(1.,.63,.25)*(pow(p,24.)*.23+pow(p,218.)*1.15+pow(p,1300.)*2.8+smoothstep(.99957,.99965,p)*6.)*(1.-night);
+ if(ice>0.&&h>.045){
+  float a=d.x*.9-.53*d.z, k=a*5.+.14*time;
+  float ridge=.25+.081*sin(k)+.036*cos(2.6*k)+.019*sin(k*4.6);
+  float t=h-ridge, band=smoothstep(-.044,.008,t)*exp(-max(t,0.)*8.);
+  color+=vec3(.05,1.,.66)*band*(.42+.58*n(vec2(a*163.+.7*time,t*4.)))*(.36+night*.76);
+  color+=vec3(.28,.15,.92)*.65*exp(-abs(t-.104)*12.)*night;
+ }
  float moon=dot(d,normalize(vec3(.24,.42,-1.)));
  color+=night*vec3(.75,.74,1.)*(smoothstep(.9992,.99935,moon)*2.8+.28*pow(max(0.,moon),150.));
  gl_FragColor=vec4(color,1.);
@@ -111,7 +118,7 @@ export function lighting(scene, renderer, compact) {
     dusk = { value: 0 },
     sun = { value: vec() },
     size = { value: new T.Vector2() }
-  const uniforms = { time: clock, night, dusk, sun, size }
+  const uniforms = { time: clock, night, dusk, sun, size, ice: { value: 0 } }
   const dome = new T.Mesh(
     new T.SphereGeometry(510, 40, 24),
     new T.ShaderMaterial({
@@ -179,6 +186,10 @@ export function lighting(scene, renderer, compact) {
   let last = -5,
     count = 0
   return {
+    climate(zone) {
+      uniforms.ice.value = zone.id === 'ice' ? 1 : 0
+      last = -1
+    },
     resize(w, h) {
       size.value.set(w, h)
       frame.setSize(w, h)

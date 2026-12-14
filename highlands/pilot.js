@@ -1,7 +1,13 @@
 import { vec, PI, tau, cos, sin, mix, clamp, smooth, floor } from './land.js'
 export const locations = [
   { title: '바람 언덕', sub: '나의 전망대', pin: [0, 20, 87], eye: [0, 19.93, 89], at: [0, 9, -18] },
-  { title: '별빛 천문대', sub: '유나의 작곡실', pin: [19, 26, 53], eye: [5, 22, 74], at: [20, 17, 54] },
+  {
+    title: '별빛 천문대',
+    sub: '유나의 작곡실',
+    pin: [17, 23.5, 49],
+    eye: [-2, 16, 73],
+    at: [17, 13.4, 49],
+  },
   {
     title: '노을 마을',
     sub: '우리의 산책길',
@@ -35,7 +41,7 @@ export const angleTo = (a, b) => Math.atan2(sin(b - a), cos(b - a))
 export function walkable(x, z) {
   return (
     floor(x, z) > 0.25 &&
-    Math.hypot(x - 20, z - 54) >= 5.4 &&
+    Math.hypot(x - 17, z - 49) >= 7.15 &&
     !(Math.abs(x + 12) < 8 && Math.abs(z - 25.6) < 1)
   )
 }
@@ -187,6 +193,19 @@ export function pilot(camera, canvas, reduce, onMode) {
   const pressed = (a, b) => +(keys.has(a) || keys.has(b))
   return {
     travel,
+    visit(point) {
+      latest = 1
+      set(1)
+      fly(look(vec(...point.eye), vec(...point.at)), 2.8, 9)
+    },
+    home() {
+      set(0)
+      latest = 0
+      flight = null
+      zoom = 1
+      pose = view(0, innerWidth < 740)
+      invalid = true
+    },
     choose,
     join(whale) {
       set(3)

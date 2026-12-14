@@ -25,6 +25,12 @@ export function noise(x, z) {
 export const trail = (z) => -2 + 4.8 * sin((z - 79) * 0.194) + 0.28 * (z - 86) - 6.5 * smooth(69, 55, z)
 export const coast = (x, z) =>
   Math.hypot(x * 0.92, z) - 52 + 3 * sin(0.13 * x + 0.045 * z) + 2 * cos(0.18 * z + x * 0.071)
+let relief = 1,
+  offset = 0
+export function setLandscape(profile) {
+  relief = profile.zone.ridge
+  offset = profile.heightSeed
+}
 export function height(x, z) {
   const d = coast(x, z)
   const ridge = 10.8 * Math.exp(-((x * x) / 1940 + (z - 94) ** 2 / 550))
@@ -35,7 +41,10 @@ export function height(x, z) {
       (ridge + knoll + (noise(x * 0.033, z * 0.033) - 0.42) * 4 + noise(x * 0.14, z * 0.14) * 0.41)
   const meadow = smooth(68, 84, z) * smooth(120, 96, z) * smooth(35, 11, abs(x))
   return mix(
-    h + smooth(32, 89, d) * (2 + noise(x * 0.019, z * 0.019) * 12 + noise(x * 0.05, z * 0.05) * 4),
+    h +
+      smooth(14, 55, d) *
+        (1 - smooth(26, 50, z) * smooth(43, 23, abs(x))) *
+        (relief * (2 + noise(x * 0.026 + offset, z * 0.024) * 19 + noise(x * 0.05, z * 0.05) * 6) - 3),
     15.92 + 0.04 * (z - 85) + 0.45 * noise(x * 0.21, z * 0.17) + x * x * 0.011,
     meadow,
   )
@@ -176,14 +185,14 @@ export class Batch {
     return put(scene, g, material, cast)
   }
 }
-export function terrain(scene, compact) {
+export function terrain(scene, compact, zone) {
   const p = [],
     colors = [],
     idx = [],
     n = compact ? 222 : 345,
     r = 151
-  const grass1 = rgb('#438242'),
-    grass2 = rgb('#c6c54e'),
+  const grass1 = rgb(zone.ground[0]),
+    grass2 = rgb(zone.ground[1]),
     path = rgb('#dca563')
   for (let i = 0; i <= n; i++)
     for (let j = 0; j <= n; j++) {
@@ -194,7 +203,9 @@ export function terrain(scene, compact) {
       const col = grass1
         .clone()
         .lerp(grass2, 0.64 * noise(x * 0.095, z * 0.095) + noise(0.035 * x, 0.035 * z) * 0.28)
-      col.lerp(rgb('#497656'), smooth(19, 42, y)).lerp(rgb('#e2bd81'), smooth(1.1, 0, y))
+      col
+        .lerp(rgb(zone.id === 'ice' ? '#b8d3e7' : '#497656'), smooth(19, 42, y))
+        .lerp(rgb('#e2bd81'), smooth(1.1, 0, y))
       if (z > 51) col.lerp(path, smooth(1.79, 0.84, abs(x - trail(z)) + 0.2 * sin(z * 2)))
       col.multiplyScalar(0.82 + 0.27 * noise(x * 1.4, z * 1.4))
       colors.push(col.r, col.g, col.b)
@@ -233,13 +244,14 @@ export function terrain(scene, compact) {
         const x = sin(angle) * r,
           z = cos(angle) * r
         const shape = 1 - abs(t - 0.55) * 2
-        const k = angle * 6 + l * 25
+        const k = angle * 6 + l * 25 + offset
         const top = 55 * noise(k, 3) + 33 * noise(k * 3.3, 2) + 22 * noise(k * 10, 2)
         const detail =
           (noise(x * 0.043, z * 0.043) - 0.45) * 21 +
           (noise(x * 0.13, z * 0.13) - 0.45) * 8 +
           (noise(x * 0.42, z * 0.42) - 0.45) * 3
-        const y = -18 + max(0, shape + 0.07) * (20 + l * 22 + top * (0.35 + l * 0.13) + detail * 0.84)
+        const y =
+          -18 + max(0, shape + 0.07) * (20 + l * 22 + top * (0.35 + l * 0.13) * relief + detail * 0.84)
         pos.push(x, y, z)
         const c = rgb(['#476859', '#505974', '#707491'][l]).lerp(
           rgb('#bac1cc'),
@@ -265,15 +277,21 @@ export function terrain(scene, compact) {
     put(scene, geo, m, false)
   }
 }
-export function woodland(scene, compact) {
-  const rng = random(3518),
+export function woodland(scene, compact, profile) {
+  const zone = profile.zone
+  const rng = random(profile.seed ^ 3518),
     trees = new Batch(),
     rocks = new Batch(),
     close = new Batch()
   function pine(b, x, z, h) {
     const y = height(x, z)
     b.tube(x, y + h * 0.26, z, 0.055 * h, 0.026 * h, 0.6 * h, '#5d3c32', null, 5)
-    const base = rgb('#14483a').lerp(rgb('#618039'), rng() * 0.94)
+    const base =
+      zone.id === 'ice'
+        ? rgb('#4885ac').lerp(rgb('#ccefff'), rng())
+        : zone.id === 'gold'
+          ? rgb('#512e2e').lerp(rgb('#b75416'), rng())
+          : rgb('#14483a').lerp(rgb('#618039'), rng() * 0.94)
     for (let i = 0; i < 4; i++) {
       const f = 1 - i * 0.168
       b.add(
@@ -289,7 +307,7 @@ export function woodland(scene, compact) {
       )
     }
   }
-  for (let i = 0; i < (compact ? 1400 : 2900); i++) {
+  for (let i = 0; i < (compact ? 1050 : 2100); i++) {
     let x = rng() * 250 - 125,
       z = rng() * 250 - 125
     if (
@@ -354,7 +372,7 @@ export function woodland(scene, compact) {
     const h = 3.5 + rng() * 4,
       y = height(x, z)
     close.tube(x, y + h * 0.29, z, h * 0.029, h * 0.05, h * 0.65, '#50372a')
-    const tone = rng() > 0.5 ? '#96ae38' : '#d89538'
+    const tone = zone.crown[Math.floor(rng() * 3)]
     for (let j = 0; j < 9; j++) {
       const off = vec(
         x + sin(j * 2.4) * h * 0.26,

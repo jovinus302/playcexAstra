@@ -32,3 +32,30 @@ The user explicitly corrected the framing during implementation. The first inter
 5. Verify that adding external material preserves coordinates and earlier places, while different preferences visibly drive a vehicle or animate a mounted horse along a traversable route.
 6. Drag and tap photos to real projected places. Check cancellation, repeated use, undo, replay and reloading. Verify real image, music and scene consequences.
 7. Compare both companions' goals, embodiments and artifacts. Confirm that the next step consumes an earlier result, that feedback changes the outcome and that persistent history is independent from the user memory. Measure the combined implementation and document limitations.
+
+## Execution evidence · 14:16 KST
+
+The staged goal evolved once with the user's correction recorded above. The combined experiment retains the first hill, adds memories to that valley, and lets ambiguous inputs use an explicit activity override. The user also asked about variation beyond songs. Five families were exercised with the same synthetic photograph. The complete [lab log](atlas-lab.md) describes the results and limits.
+
+| Verification | Observation |
+| --- | --- |
+| 1 · Rendering and exploration | [Opening](atlas/day.jpg), [screening](atlas/screen.jpg), walking, glide, aerial view, cinema, whale following, an interrupted flight, score switching, a real JPEG projected and the print's restored view passed the production browser exercise. |
+| 2 · Generator | Six distinct GLBs including all five families and the held-out glass note decoded in a second reader with zero validator errors or warnings. Replaying the held-out recipe produced identical bytes. Text, season, collaborator, scale and manual category controls changed the expected outputs. The unknown input's accepted music fallback does not capture glassblowing. |
+| 3 · Acceptance and recovery | Switching example and activity before cancel retained the three sites. A malformed JSON was rejected. A valid external note produced a fourth site and reimporting its downloaded recipe kept four. The downloaded GLB validated. Album recovery, replay, two identical photos with separate deletion, offline use, blocked storage and reduced motion were exercised. Separate album ownership was superseded by the shared album decision. |
+| 4 · Build and interaction budget | Node tests passed, production build and full Chrome run exited successfully. No page errors or external HTTP requests in the checked scenarios. [Raw samples](atlas/metrics.json) include both desktop and touch emulation. No claim about mobile hardware. |
+| 5 · Addition and mobility | The first three coordinates stayed equal after import. Removing the addition preserved the original three. The car and mounted horse advanced, held their positions while paused and allowed camera changes. A reload retained the horse preference for the next destination. |
+| 6 · Spatial task | An actual mouse drag associated a captured frame with slot 2. Cancellation made no job. On a touch viewport, tapping the garden made an artifact. Replay reproduced the earlier data and undo removed the link. The fifth location was addressable on the next page. |
+| 7 · Continuity | Reload after the first action retained it. The second used its ID and pattern, with a different actor. A revised palette changed the derived seed. Calmer feedback retained the first action and halved density. The [journal](atlas/atlas-journal.jpg) and [revision](atlas/atlas-calm.jpg) expose the result. Restoring fabricated output recomputed it from checked inputs. Deleting the gallery removed its activities. |
+
+The earlier pause check failed when inertia advanced the vehicle after the pause control was pressed. Clearing its speed at that boundary fixed the observed failure. The [browser test](../scripts/verify-atlas.js) checks distance before and after a camera change while paused.
+
+A further clean Chrome walkthrough joined the [travel site](atlas/route-markers.jpg) and the [music site](atlas/duet-activity.jpg) to two captures, drove past the resulting markers, played key 5 and checked playback and one strike. Both completed jobs were present after reloading.
+
+## Implementation review
+
+- **Intent fulfilled.** A local picture, external record, personal travel preference and two companion roles now affect one explorable environment. The scene visibly changes, survives a reload and supports replay and removal.
+- **Intent omitted.** The tests cover interruption between stages, cancellation, invalid inputs, repeated import and recovery. They do not establish real background execution, multiparty synchronization, concurrent browser writes, unrestricted text understanding or phone budgets. A bounded single-browser demonstration was the experiment.
+- **Intent exceeded.** No remote ingestion, transmission or changes to the baseline repository. The five authored categories, permanent hill, generated position order and loop travel are reversible design choices. The user can override classification before accepting. No policy about shared ownership is implied.
+- **Project alignment.** The reviewed architecture, object details, composer, toolbox and continuity design support scoped evidence, tools and retryable results. The renderer accepts data only. Integrating into a real account would require the host controls in the [integration section](atlas-lab.md#integration-boundary).
+
+**Implementation verdict · PASS · EXPERIMENT.** The observations establish a repeatable mechanism. Whether people recognize themselves in the place, how many categories they want and how to obtain joint approval are unresolved product questions.

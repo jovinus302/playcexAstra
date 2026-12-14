@@ -155,7 +155,7 @@ export function theater(scene) {
   const notes = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshBasicMaterial(), 86)
   const routes = [
     [
-      [31, 26, 28],
+      [29, 23, 24],
       [24, 30, 12],
       [6, 22, 1],
       [0, 11.4, 1],
@@ -172,9 +172,11 @@ export function theater(scene) {
   const model = new T.Object3D()
   let active = false,
     started = 0,
-    song = 0
+    song = 0,
+    source = 0
   return {
-    setPicture(img, track, t, instant = false) {
+    setPicture(img, track, t, instant = false, friend = 0) {
+      source = track === friend ? 0 : 1
       paint(img)
       active = !!img
       started = t - (instant ? 11 : 0)
@@ -202,7 +204,7 @@ export function theater(scene) {
         for (let i = 0; i < notes.count; i++) {
           const tail = i / notes.count,
             u = age / 3.66 - tail * 0.21
-          model.position.copy(routes[song].getPoint(Math.max(0, Math.min(u, 1))))
+          model.position.copy(routes[source].getPoint(Math.max(0, Math.min(u, 1))))
           model.position.y += 0.65 * sin(i * 0.38 + t * 5) * tail
           model.position.x += 0.7 * cos(i * 0.33 + t * 6) * tail
           model.scale.setScalar(

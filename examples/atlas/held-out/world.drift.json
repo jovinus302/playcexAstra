@@ -1,0 +1,10 @@
+{
+  "format": "playce.drift.world/1",
+  "input": {
+    "title": "한밤의 유리 공방",
+    "memory": "투명한 유리잔을 불고, 굳어가는 동안 무늬를 서로 그려 주었다.",
+    "friend": 1,
+    "climate": "auto",
+    "scale": -1
+  }
+}

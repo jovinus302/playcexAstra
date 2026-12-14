@@ -20,12 +20,22 @@ export const scores = [
     ],
   },
 ]
+const originals = scores.map((s) => ({ ...s }))
+export function tune(world) {
+  scores.forEach((s, i) => Object.assign(s, originals[i]))
+  Object.assign(scores[world.input.friend], {
+    notes: world.notes,
+    tempo: world.tempo,
+    title: world.form + '의 선율',
+  })
+}
 export function sound() {
   let audio,
     bus,
     task,
     active = false,
-    track = 0
+    track = 0,
+    lastNote = -Infinity
   function play(index) {
     stop()
     track = index
@@ -43,6 +53,7 @@ export function sound() {
     let n = 0
     function next() {
       const { notes, tempo } = scores[track]
+      lastNote = performance.now()
       const pitch = notes[n % notes.length],
         t = audio.currentTime
       for (const [k, a] of [
@@ -74,6 +85,28 @@ export function sound() {
   return {
     play,
     stop,
+    strike(pitch) {
+      if (!active) return
+      const t = audio.currentTime
+      lastNote = performance.now()
+      for (const multiple of [1, 2, 3.004]) {
+        const tone = audio.createOscillator(),
+          level = audio.createGain()
+        tone.frequency.value = 440 * 2 ** ((pitch - 69) / 12) * multiple
+        level.gain.setValueAtTime(0, t)
+        level.gain.linearRampToValueAtTime(0.85 / multiple ** 2, t + 0.012)
+        level.gain.exponentialRampToValueAtTime(0.0001, t + 1.63)
+        tone.connect(level).connect(bus)
+        tone.start(t)
+        tone.stop(t + 1.7)
+      }
+    },
+    get beat() {
+      return active ? Math.exp(-(performance.now() - lastNote) / 164) : 0
+    },
+    get track() {
+      return track
+    },
     get active() {
       return active
     },

@@ -1,8 +1,9 @@
 import * as T from 'three'
 import { random } from '../src/memory.js'
 import { cos, sin, tau, noise, vec, rgb, height, trail, geometry, put, matte } from './land.js'
-export function meadow(scene, compact) {
-  const rng = random(7384)
+export function meadow(scene, compact, profile) {
+  const rng = random(profile.seed ^ 7384),
+    zone = profile.zone
   const p = [],
     c = [],
     idx = [],
@@ -40,7 +41,7 @@ export function meadow(scene, compact) {
       y = height(x, z) - 0.035
     if (d < 1.25 + rng() * 0.23 || y < 0.43) continue
     const h = 0.1 + rng() ** 1.4 * 0.44,
-      tone = rgb('#698e21').lerp(rgb('#ead953'), 0.31 * noise(x * 0.6, z * 0.6) + rng() * 0.46)
+      tone = rgb(zone.ground[0]).lerp(rgb(zone.ground[1]), 0.31 * noise(x * 0.6, z * 0.6) + rng() * 0.46)
     for (let j = 0; j < 3; j++)
       blade(
         x + 0.07 * j,
@@ -65,7 +66,9 @@ export function meadow(scene, compact) {
     idx.push(f, f + 2, f + 1, f + 2, f, f + 3)
     blade(x, y + H * 0.34, z, H * 0.45, 0.046, a, leaf)
     const t = Math.floor(noise(x * 0.25, z * 0.205) * 10 + rng() * 1.35) % 8
-    const color = palette[rng() < 0.18 ? 0 : t].clone().multiplyScalar(1.15 + rng() * 0.72)
+    const color = (rng() < 0.46 ? rgb(zone.crown[t % 3]) : palette[t].clone()).multiplyScalar(
+      1.15 + rng() * 0.72,
+    )
     const base = rgb('#ffad24').multiplyScalar(1.78)
     const petals = close ? 6 : 4
     for (let j = 0; j < petals; j++) {

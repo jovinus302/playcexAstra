@@ -95,9 +95,9 @@ export function life(scene) {
     boats.forEach((s, i) => {
       const angle = a + i * 0.24
       s.position.set(
-        (i === 0 ? 12 : i === 1 ? -26 : 16) + sin(angle) * 10,
+        (i === 0 ? 12 : i === 1 ? -10 : 8) + sin(angle) * 8,
         0.065 * sin(t * 1.72 + i),
-        [24, -7, -24][i] + cos(angle) * 6,
+        [25, -5, -12][i] + cos(angle) * 6,
       )
       s.rotation.set(0.04 * sin(a * 18), angle, 0.042 * sin(t * 1.46 + i))
     })
