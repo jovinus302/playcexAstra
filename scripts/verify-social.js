@@ -11,6 +11,8 @@ export async function verifySocial({ setup, read, ready, sample }) {
     console.log('Captured', name, data.social.mode, data.social.at, data.social.results)
     return data.social
   }
+  assert.equal(await p.title(), '바람결 호수')
+  assert.equal(await p.locator('.brand').innerText(), '바람결 호수')
   const initial = await readState()
   assert.equal(initial.activities.length, 0)
   assert.equal(initial.social.results.length, 0)

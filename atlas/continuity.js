@@ -174,7 +174,7 @@ export function continuity(scene, camera, catalog, app) {
       const row = document.createElement('section')
       const img = new Image()
       img.src = j.photo
-      img.alt = 'Drift에서 촬영한 사진'
+      img.alt = '바람결 호수에서 촬영한 사진'
       const title = document.createElement('b')
       title.textContent = p.input.title
       const source = document.createElement('span')

@@ -148,3 +148,15 @@ This sample does not characterize a physical phone, battery limits or low-end ha
 - **Omissions and limits.** Recovery, invalid references and competing observations have local coverage. Device variation, collision-free motion in every camera angle, real social consent and multi-client convergence remain unverified.
 - **Scope.** One added local journal, generated assets and existing browser controls suffice. No messages, microphone or camera permissions, account access or background worker were added to the application.
 - **Alignment.** This uses the reviewed Playce record, membership, tool and continuity concepts while preserving manual work and reversible actions. The result tests a direction. Cadence, representation, actual participation and production rendering architecture remain product decisions.
+
+## Test Lab release · 14 December 2026
+
+**Intent.** Publish the current interactive edition on the requested Test Lab using Aside. Give the destination a fictional name, omit video and refresh the repository landing page and current usage guide. Preserve existing local memories and earlier experiments.
+
+**EXPERIMENT · hypothesis review · SOUND.** Use 바람결 호수 on the card, browser tab, loading screen, header and README. Keep internal formats, filenames and storage keys compatible. The default branch still opens the older underwater experiment. Link directly to the current branch from its README and retain an archive link. This avoids silently switching the default branch or replacing the early code. The name and landing copy are reversible. Use a fresh scene capture and the actual standalone HTML. Keep the evidence limited to observed local behavior.
+
+**Checks.** Inspect live desktop and touch layouts, verify the title, journey and stored state, test the uploaded artifact and check the cover, code link, absence of video and matching commits on both remote branches.
+
+**Release review · PASS · EXPERIMENT.** The requested Astra 6.3 label identifies this experiment. The 19,558,679-byte offline build and a 1440 × 900 screenshot were accepted in Test Lab. The posted HTML opened with the new title and a ready WebGL canvas. Its companion journal and follow control responded. No video was uploaded. The public README omits the team board address. The deep link and version label are presentation choices and do not change the local runtime.
+
+The 21 unit cases, production build and social browser suite passed, including the new title assertions, journey, flower pick and reset, reload, pause, source withdrawal and touch emulation. The private board and public repository have independent permissions. No application network integration was added. Mobile hardware performance and a live multi-user service remain outside this verification. The repository landing guide directs readers to the current branch and retains the previous version's instructions.

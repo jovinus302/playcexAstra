@@ -110,7 +110,7 @@ export function ui(app, world) {
   }
   function places() {
     show(
-      title('DRIFT · HIGHLANDS', '어디로 갈까요?') +
+      title('바람결 호수', '어디로 갈까요?') +
         '<div class="places">' +
         locations
           .map(
@@ -298,7 +298,7 @@ export function ui(app, world) {
   $('time').oninput = (e) => app.day(e.target.valueAsNumber / 100)
   $('help').onclick = () =>
     show(
-      title('PLAYCE · DRIFT', '계곡을 걷는 법') +
+      title('바람결 호수', '계곡을 걷는 법') +
         '<p>기억 더하기에서 글을 쓰고 활동을 고르세요. 여행 코스, 전시, 정원, 별자리, 음악마다 다른 장소가 생겨요. 기억 메뉴에서 메모나 일정을 가져오고 장소를 내보낼 수 있어요.</p><p>나루가 동행들을 초대합니다. 나루 따라가기로 함께 이동하세요. 직접 사진을 잇고 싶다면 카메라 아이콘을 누르세요. 두 동행이 사진과 기록을 함께 써요. 동행 메뉴에서 작업을 다시 보거나 되돌릴 수 있어요. 이동 취향에서는 스포츠카와 승마를 체험해 보세요.</p><p>하늘을 나는 고래를 누르면 나란히 비행합니다. 장소를 누르면 그곳까지 날아갑니다. 도중에 화면을 끌면 그 자리에서 여행을 이어갈 수 있어요.</p><p>WASD 또는 방향키로 이동하고 드래그로 둘러보세요. 휠이나 두 손가락으로 확대하고, 활공 중에는 Q와 E로 높이를 바꿉니다.</p><p>1–4 시점 전환 · C 사진 · M 장소 · H 화면 숨기기 · Esc 돌아가기</p><p>풍경을 찍고 친구의 곡을 고르면 영사 도우미가 해질녘의 호수 극장을 엽니다. 이 체험은 가상 인물과 기기 내 규칙으로 작동합니다.</p><button id="full" class="glass">전체 화면 전환</button>',
     )
   inside.addEventListener('click', (e) => {
