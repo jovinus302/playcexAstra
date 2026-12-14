@@ -20,3 +20,13 @@ A scheduled rerun of the photo action would leave the user doing the thinking an
 2. Vary each contributor and event independently. Check the initiating role, inputs, handoff, derived geometry parameters and dependency references. Observe at least one additional context in the browser.
 3. Preserve progress through reload. Bound repeated events, avoid duplicate results, invalidate work on source removal, allow pause and recovery and handle corrupt or blocked local storage. Check interaction with manual work.
 4. Never seize camera, audio or private photos for automatic work. Preserve the existing manual experience, reduced motion, desktop and touch controls, local-only data and offline use. Build, run unit and browser checks, inspect actual rendering, record measurements and identify limitations.
+
+## Expanded intent while building the observation engine · 14:43 KST
+
+The user specified social roles, invitations, visits to a friend's home and the village, shared travel such as taking a sports car together, and a visible personal agent. The observations and two-person exchange already being built remain inputs to this expanded journey.
+
+**EXPERIMENT.** Give the visitor a winged fox called Naru as a visible host and driver. Model the existing bird as friend Yuna's agent and lens as colleague Eden's. The fox invites both to the hill. A completed crossing prompts a visit to Yuna's lakeside home. The garden's bloom supplies the occasion for a village gathering. Use one visible open sports car with three seats for a shared ride. Preserve the independent travel controls. Allow a voluntary close camera, a visit on request, history and pause. These are simulated relationships. Never actually invite or message a contact.
+
+**Hypothesis review · SOUND.** Showing the host and guests in the vehicle and at the actual destination tests the requested relationship more directly than logging text or swapping the camera location. This expands the observations without dropping the earlier checks.
+
+5. Observe the visible host, distinct participants, invitation, group boarding and travel, arrival, social destinations and collective artifacts while idle. Test an explicit visit, camera exit, reloading a journey, and access to the original travel and manual tasks.
